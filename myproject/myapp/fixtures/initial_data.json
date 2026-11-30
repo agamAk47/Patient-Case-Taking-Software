@@ -1,0 +1,936 @@
+[
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$JliBOCzV0zyxpYDJNgB6yS$KW/q7x+DUhrbrA2mCnrlFwI6aFsm5rcMc2cfe+bpGtw=",
+    "last_login": "2026-11-29T11:10:39.085Z",
+    "is_superuser": true,
+    "username": "admin",
+    "first_name": "",
+    "last_name": "",
+    "email": "admin@patientcare.com",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-11-27T07:57:48.616Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$8JshVcVDnmJLTJ9W3GuhFE$3sBokzAw1oCHIgqumrC1JoCPzO9/fK06Yrdmkld7lT0=",
+    "last_login": "2026-11-29T10:54:31.298Z",
+    "is_superuser": false,
+    "username": "dr_sharma",
+    "first_name": "Rajesh",
+    "last_name": "Sharma",
+    "email": "dr.sharma@patientcare.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-11-27T17:17:34.372Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$RBVTTmzmCiY0or94scNFlT$fZ+nKLXF8XawOzL9oiZD8U0rHw1RfWSYhCO4mhWb7IM=",
+    "last_login": "2026-11-29T10:55:24.205Z",
+    "is_superuser": false,
+    "username": "ramesh_k",
+    "first_name": "Ramesh",
+    "last_name": "Kumar",
+    "email": "ramesh@example.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-11-27T17:17:35.466Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$xoSQdu1apLJqTAnmjgpJrK$pfI5o/f9NQUeqTZfGYbCVDu+LMTBtC/PypJ8kAuu9Jg=",
+    "last_login": "2026-11-29T10:46:57.952Z",
+    "is_superuser": false,
+    "username": "Manish",
+    "first_name": "Manish",
+    "last_name": "Kumar",
+    "email": "manish@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-11-29T10:14:42.342Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$PSgU9KhgwH9FsbklG6jiQY$whqp7vrSJTwC2VNHLiAy318GNvSYJhNMqu3ym0Puzt8=",
+    "last_login": "2026-11-29T10:51:18.020Z",
+    "is_superuser": false,
+    "username": "abcd",
+    "first_name": "john",
+    "last_name": "hendrew",
+    "email": "qhsxih@qjhs.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-11-29T10:44:58.828Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "myapp.patient",
+  "pk": 1,
+  "fields": {
+    "user": [
+      "ramesh_k"
+    ],
+    "date_of_birth": "1980-05-15",
+    "gender": "M",
+    "blood_group": "O+",
+    "marital_status": "Married",
+    "occupation": "Teacher",
+    "photo": "",
+    "phone": "9876500001",
+    "alternate_phone": "",
+    "email": "ramesh@example.com",
+    "address": "Noida Delhi",
+    "city": "Noida",
+    "state": "Delhi",
+    "pin_code": "",
+    "emergency_contact_name": "Sunita Kumar",
+    "emergency_contact_phone": "9876500002",
+    "emergency_contact_relation": "Spouse",
+    "insurance_number": "",
+    "created_at": "2026-11-27T17:17:36.565Z",
+    "updated_at": "2026-11-28T16:52:56.104Z"
+  }
+},
+{
+  "model": "myapp.doctor",
+  "pk": 1,
+  "fields": {
+    "user": [
+      "dr_sharma"
+    ],
+    "specialization": "General Medicine",
+    "qualification": "MBBS, MD",
+    "license_number": "MCI-2023-4521",
+    "phone": "9876543210",
+    "experience_years": 12,
+    "bio": "Senior General Physician with 12 years of experience.",
+    "photo": "",
+    "is_active": true,
+    "approval_status": "approved",
+    "rejected_at": null,
+    "consultation_fee": "500.00",
+    "created_at": "2026-11-27T17:17:36.557Z",
+    "updated_at": "2026-11-27T17:17:36.557Z"
+  }
+},
+{
+  "model": "myapp.doctor",
+  "pk": 3,
+  "fields": {
+    "user": [
+      "Manish"
+    ],
+    "specialization": "Gastroenterology",
+    "qualification": "MBBS",
+    "license_number": "12312097",
+    "phone": "1234567890",
+    "experience_years": 3,
+    "bio": "MBBS from LPU",
+    "photo": "",
+    "is_active": false,
+    "approval_status": "rejected",
+    "rejected_at": null,
+    "consultation_fee": "500.00",
+    "created_at": "2026-11-29T10:14:43.753Z",
+    "updated_at": "2026-11-29T10:19:49.502Z"
+  }
+},
+{
+  "model": "myapp.doctor",
+  "pk": 5,
+  "fields": {
+    "user": [
+      "abcd"
+    ],
+    "specialization": "General Medicine",
+    "qualification": "MBBS",
+    "license_number": "1234567",
+    "phone": "30456787654",
+    "experience_years": 1,
+    "bio": "",
+    "photo": "",
+    "is_active": true,
+    "approval_status": "approved",
+    "rejected_at": null,
+    "consultation_fee": "500.00",
+    "created_at": "2026-11-29T10:45:00.271Z",
+    "updated_at": "2026-11-29T10:45:44.578Z"
+  }
+},
+{
+  "model": "myapp.appointment",
+  "pk": 1,
+  "fields": {
+    "patient": 1,
+    "doctor": 1,
+    "appointment_date": "2026-04-12",
+    "appointment_time": "10:30:00",
+    "status": "Completed",
+    "reason": "Routine check-up and BP review",
+    "notes": "",
+    "created_at": "2026-04-08T09:00:00Z",
+    "updated_at": "2026-11-27T17:17:36.666Z"
+  }
+},
+{
+  "model": "myapp.appointment",
+  "pk": 2,
+  "fields": {
+    "patient": 1,
+    "doctor": 1,
+    "appointment_date": "2026-06-18",
+    "appointment_time": "11:00:00",
+    "status": "Completed",
+    "reason": "Checkup for persistent cough",
+    "notes": "",
+    "created_at": "2026-06-12T10:00:00Z",
+    "updated_at": "2026-11-28T08:38:28.815Z"
+  }
+},
+{
+  "model": "myapp.appointment",
+  "pk": 3,
+  "fields": {
+    "patient": 1,
+    "doctor": 1,
+    "appointment_date": "2026-08-14",
+    "appointment_time": "14:30:00",
+    "status": "Cancelled",
+    "reason": "Will cancel this one",
+    "notes": "",
+    "created_at": "2026-08-10T11:00:00Z",
+    "updated_at": "2026-11-28T08:38:28.875Z"
+  }
+},
+{
+  "model": "myapp.appointment",
+  "pk": 4,
+  "fields": {
+    "patient": 1,
+    "doctor": 1,
+    "appointment_date": "2026-12-02",
+    "appointment_time": "10:00:00",
+    "status": "Approved",
+    "reason": "fever",
+    "notes": "",
+    "created_at": "2026-11-28T16:30:00Z",
+    "updated_at": "2026-11-29T08:58:34.279Z"
+  }
+},
+{
+  "model": "myapp.patientcase",
+  "pk": 1,
+  "fields": {
+    "patient": 1,
+    "doctor": 1,
+    "appointment": 1,
+    "case_number": "PC202611270001",
+    "case_date": "2026-04-12",
+    "status": "Completed",
+    "presenting_complaint": "Headache and elevated blood pressure",
+    "history_of_present_illness": "",
+    "past_medical_history_notes": "",
+    "family_history_notes": "",
+    "personal_history_notes": "",
+    "medication_allergy_notes": "",
+    "examination_findings": "",
+    "treatment_plan": "",
+    "case_notes": "Patient presents with severe headache since 2 days. BP elevated.",
+    "follow_up_date": "2026-05-20",
+    "is_active": true,
+    "created_at": "2026-04-12T10:30:00Z",
+    "updated_at": "2026-11-27T17:17:36.609Z"
+  }
+},
+{
+  "model": "myapp.patientcase",
+  "pk": 2,
+  "fields": {
+    "patient": 1,
+    "doctor": 1,
+    "appointment": null,
+    "case_number": "PC202611280001",
+    "case_date": "2026-06-18",
+    "status": "Draft",
+    "presenting_complaint": "Acute severe migraine with nausea",
+    "history_of_present_illness": "Started Thursday afternoon, worsened with screen exposure. Relieved partially by resting in dark room.",
+    "past_medical_history_notes": "History of tension headaches. No prior hospitalizations or surgeries.",
+    "family_history_notes": "Maternal aunt has history of migraine.",
+    "personal_history_notes": "High coffee consumption (4 cups/day), disturbed sleep cycle.",
+    "medication_allergy_notes": "Allergic to Penicillin (causes skin rash). Taking OTC Paracetamol with minimal relief.",
+    "examination_findings": "Conscious, oriented. Pupils round and reactive to light. No meningeal irritation signs. CVS/RS normal.",
+    "treatment_plan": "Acute migraine abortive therapy, dark room rest, hydration, headache diary.",
+    "case_notes": "Updated case notes in draft mode.",
+    "follow_up_date": "2026-07-25",
+    "is_active": true,
+    "created_at": "2026-06-18T11:15:00Z",
+    "updated_at": "2026-11-27T20:44:44.277Z"
+  }
+},
+{
+  "model": "myapp.patientcase",
+  "pk": 3,
+  "fields": {
+    "patient": 1,
+    "doctor": 1,
+    "appointment": null,
+    "case_number": "PC202611280002",
+    "case_date": "2026-08-14",
+    "status": "Completed",
+    "presenting_complaint": "Follow-up consultation after 1 week",
+    "history_of_present_illness": "Started Thursday afternoon, worsened with screen exposure. Relieved partially by resting in dark room.",
+    "past_medical_history_notes": "History of tension headaches. No prior hospitalizations or surgeries.",
+    "family_history_notes": "Maternal aunt has history of migraine.",
+    "personal_history_notes": "High coffee consumption (4 cups/day), disturbed sleep cycle.",
+    "medication_allergy_notes": "Allergic to Penicillin (causes skin rash). Taking OTC Paracetamol with minimal relief.",
+    "examination_findings": "Conscious, oriented. Pupils round and reactive to light. No meningeal irritation signs. CVS/RS normal.",
+    "treatment_plan": "Acute migraine abortive therapy, dark room rest, hydration, headache diary.",
+    "case_notes": "Updated case notes in draft mode.",
+    "follow_up_date": "2026-09-30",
+    "is_active": true,
+    "created_at": "2026-08-14T14:45:00Z",
+    "updated_at": "2026-11-27T20:44:44.335Z"
+  }
+},
+{
+  "model": "myapp.patientcase",
+  "pk": 4,
+  "fields": {
+    "patient": 1,
+    "doctor": 1,
+    "appointment": null,
+    "case_number": "PC202611280003",
+    "case_date": "2026-10-09",
+    "status": "Completed",
+    "presenting_complaint": "Productive cough with wheezing",
+    "history_of_present_illness": "",
+    "past_medical_history_notes": "",
+    "family_history_notes": "",
+    "personal_history_notes": "",
+    "medication_allergy_notes": "",
+    "examination_findings": "",
+    "treatment_plan": "",
+    "case_notes": "",
+    "follow_up_date": "2026-11-15",
+    "is_active": true,
+    "created_at": "2026-10-09T16:20:00Z",
+    "updated_at": "2026-11-28T08:55:21.695Z"
+  }
+},
+{
+  "model": "myapp.patientcase",
+  "pk": 5,
+  "fields": {
+    "patient": 1,
+    "doctor": 1,
+    "appointment": null,
+    "case_number": "PC202611290001",
+    "case_date": "2026-11-28",
+    "status": "Completed",
+    "presenting_complaint": "greg",
+    "history_of_present_illness": "dfv",
+    "past_medical_history_notes": "bdsssss",
+    "family_history_notes": "xscdv",
+    "personal_history_notes": "sxzdedds",
+    "medication_allergy_notes": "swsxa",
+    "examination_findings": "luikgfddafghjk",
+    "treatment_plan": "sezazxsc",
+    "case_notes": "kvwiufgafbasiug",
+    "follow_up_date": "2026-12-15",
+    "is_active": true,
+    "created_at": "2026-11-28T15:00:00Z",
+    "updated_at": "2026-11-29T09:10:46.035Z"
+  }
+},
+{
+  "model": "myapp.chiefcomplaint",
+  "pk": 1,
+  "fields": {
+    "case": 1,
+    "complaint": "Severe Headache",
+    "location": "",
+    "duration": "2 days",
+    "severity": "Severe",
+    "frequency": "",
+    "onset": "",
+    "associated_symptoms": "",
+    "notes": "",
+    "created_at": "2026-11-27T17:17:36.615Z"
+  }
+},
+{
+  "model": "myapp.chiefcomplaint",
+  "pk": 2,
+  "fields": {
+    "case": 1,
+    "complaint": "Dizziness",
+    "location": "",
+    "duration": "1 day",
+    "severity": "Moderate",
+    "frequency": "",
+    "onset": "",
+    "associated_symptoms": "",
+    "notes": "",
+    "created_at": "2026-11-27T17:17:36.622Z"
+  }
+},
+{
+  "model": "myapp.chiefcomplaint",
+  "pk": 3,
+  "fields": {
+    "case": 2,
+    "complaint": "Acute severe migraine with nausea",
+    "location": "Right frontal-temporal region",
+    "duration": "2 days",
+    "severity": "Severe",
+    "frequency": "Pulsating continuous",
+    "onset": "Gradual over 3 hours",
+    "associated_symptoms": "Photophobia, phonophobia, mild nausea",
+    "notes": "",
+    "created_at": "2026-11-27T20:44:44.201Z"
+  }
+},
+{
+  "model": "myapp.chiefcomplaint",
+  "pk": 4,
+  "fields": {
+    "case": 3,
+    "complaint": "Follow-up consultation after 1 week",
+    "location": "Right frontal-temporal region",
+    "duration": "2 days",
+    "severity": "Severe",
+    "frequency": "Pulsating continuous",
+    "onset": "Gradual over 3 hours",
+    "associated_symptoms": "Photophobia, phonophobia, mild nausea",
+    "notes": "",
+    "created_at": "2026-11-27T20:44:44.337Z"
+  }
+},
+{
+  "model": "myapp.chiefcomplaint",
+  "pk": 5,
+  "fields": {
+    "case": 5,
+    "complaint": "greg",
+    "location": "dfg",
+    "duration": "dfgf",
+    "severity": "Severe",
+    "frequency": "dddd",
+    "onset": "ddvf",
+    "associated_symptoms": "def",
+    "notes": "",
+    "created_at": "2026-11-29T09:10:46.039Z"
+  }
+},
+{
+  "model": "myapp.medicalhistory",
+  "pk": 1,
+  "fields": {
+    "patient": 1,
+    "condition": "Hypertension",
+    "since_when": "2018",
+    "is_active": true,
+    "notes": "Controlled with medication",
+    "created_at": "2026-11-27T17:17:36.572Z",
+    "updated_at": "2026-11-27T17:17:36.572Z"
+  }
+},
+{
+  "model": "myapp.familyhistory",
+  "pk": 1,
+  "fields": {
+    "patient": 1,
+    "relation": "Father",
+    "condition": "Diabetes Type 2",
+    "notes": "",
+    "created_at": "2026-11-27T17:17:36.578Z"
+  }
+},
+{
+  "model": "myapp.personalhistory",
+  "pk": 1,
+  "fields": {
+    "patient": 1,
+    "smoking_status": "Non-smoker",
+    "alcohol_status": "Non-drinker",
+    "diet_type": "Vegetarian",
+    "exercise_frequency": "Light",
+    "occupation_hazards": "",
+    "sleep_hours": 7,
+    "stress_level": "",
+    "notes": "",
+    "created_at": "2026-11-27T17:17:36.593Z",
+    "updated_at": "2026-11-27T17:17:36.593Z"
+  }
+},
+{
+  "model": "myapp.allergy",
+  "pk": 1,
+  "fields": {
+    "patient": 1,
+    "allergen": "Penicillin",
+    "allergen_type": "Drug",
+    "reaction": "Rash and hives",
+    "severity": "Moderate",
+    "notes": "",
+    "created_at": "2026-11-27T17:17:36.586Z"
+  }
+},
+{
+  "model": "myapp.vitalsigns",
+  "pk": 1,
+  "fields": {
+    "case": 1,
+    "temperature": "98.6",
+    "blood_pressure_systolic": 160,
+    "blood_pressure_diastolic": 100,
+    "pulse_rate": 88,
+    "respiratory_rate": 18,
+    "oxygen_saturation": "98.0",
+    "weight": "75.00",
+    "height": "170.0",
+    "examination_findings": "",
+    "recorded_at": "2026-11-27T17:17:36.627Z"
+  }
+},
+{
+  "model": "myapp.vitalsigns",
+  "pk": 2,
+  "fields": {
+    "case": 2,
+    "temperature": "37.1",
+    "blood_pressure_systolic": 124,
+    "blood_pressure_diastolic": 82,
+    "pulse_rate": 78,
+    "respiratory_rate": 16,
+    "oxygen_saturation": "99.0",
+    "weight": "74.00",
+    "height": "175.0",
+    "examination_findings": "Conscious, oriented. Pupils round and reactive to light. No meningeal irritation signs. CVS/RS normal.",
+    "recorded_at": "2026-11-27T20:44:44.203Z"
+  }
+},
+{
+  "model": "myapp.vitalsigns",
+  "pk": 3,
+  "fields": {
+    "case": 3,
+    "temperature": "37.1",
+    "blood_pressure_systolic": 124,
+    "blood_pressure_diastolic": 82,
+    "pulse_rate": 78,
+    "respiratory_rate": 16,
+    "oxygen_saturation": "99.0",
+    "weight": "74.00",
+    "height": "175.0",
+    "examination_findings": "Conscious, oriented. Pupils round and reactive to light. No meningeal irritation signs. CVS/RS normal.",
+    "recorded_at": "2026-11-27T20:44:44.338Z"
+  }
+},
+{
+  "model": "myapp.vitalsigns",
+  "pk": 4,
+  "fields": {
+    "case": 5,
+    "temperature": "0.5",
+    "blood_pressure_systolic": 46,
+    "blood_pressure_diastolic": 34,
+    "pulse_rate": 33,
+    "respiratory_rate": 16,
+    "oxygen_saturation": "51.1",
+    "weight": "66.00",
+    "height": "169.0",
+    "examination_findings": "luikgfddafghjk",
+    "recorded_at": "2026-11-29T09:10:46.042Z"
+  }
+},
+{
+  "model": "myapp.diagnosis",
+  "pk": 1,
+  "fields": {
+    "case": 1,
+    "diagnosis_text": "Hypertensive Crisis with Cephalgia",
+    "icd_code": "I10",
+    "diagnosis_type": "Primary",
+    "notes": "BP significantly elevated. Immediate management required.",
+    "created_at": "2026-11-27T17:17:36.636Z",
+    "updated_at": "2026-11-27T17:17:36.636Z"
+  }
+},
+{
+  "model": "myapp.diagnosis",
+  "pk": 2,
+  "fields": {
+    "case": 2,
+    "diagnosis_text": "Acute Migraine without Aura",
+    "icd_code": "",
+    "diagnosis_type": "Primary",
+    "notes": "",
+    "created_at": "2026-11-27T20:44:44.205Z",
+    "updated_at": "2026-11-27T20:44:44.300Z"
+  }
+},
+{
+  "model": "myapp.diagnosis",
+  "pk": 3,
+  "fields": {
+    "case": 3,
+    "diagnosis_text": "Acute Migraine without Aura",
+    "icd_code": "",
+    "diagnosis_type": "Primary",
+    "notes": "",
+    "created_at": "2026-11-27T20:44:44.339Z",
+    "updated_at": "2026-11-27T20:44:44.339Z"
+  }
+},
+{
+  "model": "myapp.diagnosis",
+  "pk": 4,
+  "fields": {
+    "case": 3,
+    "diagnosis_text": "Acute Bronchitis",
+    "icd_code": "J20.9",
+    "diagnosis_type": "Primary",
+    "notes": "Bilateral rhonchi heard on chest auscultation, dry cough, febrile.",
+    "created_at": "2026-11-28T08:54:59.287Z",
+    "updated_at": "2026-11-28T08:54:59.287Z"
+  }
+},
+{
+  "model": "myapp.diagnosis",
+  "pk": 5,
+  "fields": {
+    "case": 4,
+    "diagnosis_text": "Acute Bronchitis",
+    "icd_code": "J20.9",
+    "diagnosis_type": "Primary",
+    "notes": "Bilateral rhonchi, dry cough, febrile.",
+    "created_at": "2026-11-28T08:55:21.751Z",
+    "updated_at": "2026-11-28T08:55:21.751Z"
+  }
+},
+{
+  "model": "myapp.diagnosis",
+  "pk": 6,
+  "fields": {
+    "case": 5,
+    "diagnosis_text": "scsa",
+    "icd_code": "",
+    "diagnosis_type": "Provisional",
+    "notes": "",
+    "created_at": "2026-11-29T09:10:46.044Z",
+    "updated_at": "2026-11-29T09:10:46.044Z"
+  }
+},
+{
+  "model": "myapp.prescription",
+  "pk": 1,
+  "fields": {
+    "case": 1,
+    "prescription_date": "2026-04-12",
+    "general_instructions": "Take medicines after food. Avoid salty foods. Monitor BP daily.",
+    "follow_up_in": "After 7 days",
+    "notes": "",
+    "created_at": "2026-04-12T10:30:00Z",
+    "updated_at": "2026-11-27T17:17:36.641Z"
+  }
+},
+{
+  "model": "myapp.prescription",
+  "pk": 2,
+  "fields": {
+    "case": 2,
+    "prescription_date": "2026-06-18",
+    "general_instructions": "Avoid caffeine, maintain hydration, sleep 8 hours daily. Avoid bright screens during episodes.",
+    "follow_up_in": "2026-12-05",
+    "notes": "Acute migraine abortive therapy, dark room rest, hydration, headache diary.",
+    "created_at": "2026-06-18T11:15:00Z",
+    "updated_at": "2026-11-27T20:44:44.301Z"
+  }
+},
+{
+  "model": "myapp.prescription",
+  "pk": 3,
+  "fields": {
+    "case": 3,
+    "prescription_date": "2026-08-14",
+    "general_instructions": "Steam inhalation twice daily, drink plenty of warm fluids.",
+    "follow_up_in": "After 5 days",
+    "notes": "Monitor temperature daily; report if fever exceeds 101F.",
+    "created_at": "2026-08-14T14:45:00Z",
+    "updated_at": "2026-11-28T08:54:59.420Z"
+  }
+},
+{
+  "model": "myapp.prescription",
+  "pk": 4,
+  "fields": {
+    "case": 4,
+    "prescription_date": "2026-10-09",
+    "general_instructions": "Steam inhalation twice daily, drink plenty of warm fluids.",
+    "follow_up_in": "After 5 days",
+    "notes": "Monitor temperature daily.",
+    "created_at": "2026-10-09T16:20:00Z",
+    "updated_at": "2026-11-28T08:55:21.871Z"
+  }
+},
+{
+  "model": "myapp.prescription",
+  "pk": 5,
+  "fields": {
+    "case": 5,
+    "prescription_date": "2026-11-28",
+    "general_instructions": "dsxz",
+    "follow_up_in": "2026-12-29",
+    "notes": "sezazxsc",
+    "created_at": "2026-11-28T15:00:00Z",
+    "updated_at": "2026-11-29T09:10:46.046Z"
+  }
+},
+{
+  "model": "myapp.prescriptionitem",
+  "pk": 1,
+  "fields": {
+    "prescription": 1,
+    "medicine_name": "Amlodipine",
+    "dosage": "5 mg",
+    "frequency": "Once daily",
+    "duration": "30 days",
+    "route": "Oral",
+    "instructions": "Take in the morning after breakfast",
+    "notes": "",
+    "created_at": "2026-11-27T17:17:36.647Z"
+  }
+},
+{
+  "model": "myapp.prescriptionitem",
+  "pk": 2,
+  "fields": {
+    "prescription": 1,
+    "medicine_name": "Paracetamol",
+    "dosage": "500 mg",
+    "frequency": "Thrice daily",
+    "duration": "3 days",
+    "route": "Oral",
+    "instructions": "Take after meals for headache relief",
+    "notes": "",
+    "created_at": "2026-11-27T17:17:36.653Z"
+  }
+},
+{
+  "model": "myapp.prescriptionitem",
+  "pk": 6,
+  "fields": {
+    "prescription": 2,
+    "medicine_name": "Tab. Zolmitriptan 2.5mg - 1 tab at onset of headache",
+    "dosage": "As prescribed",
+    "frequency": "As prescribed",
+    "duration": "Standard",
+    "route": "Oral",
+    "instructions": "",
+    "notes": "",
+    "created_at": "2026-11-27T20:44:44.302Z"
+  }
+},
+{
+  "model": "myapp.prescriptionitem",
+  "pk": 7,
+  "fields": {
+    "prescription": 2,
+    "medicine_name": "Tab. Domperidone 10mg - 1 tab before meals",
+    "dosage": "As prescribed",
+    "frequency": "As prescribed",
+    "duration": "Standard",
+    "route": "Oral",
+    "instructions": "",
+    "notes": "",
+    "created_at": "2026-11-27T20:44:44.303Z"
+  }
+},
+{
+  "model": "myapp.prescriptionitem",
+  "pk": 8,
+  "fields": {
+    "prescription": 2,
+    "medicine_name": "Tab. Naproxen 250mg - 1 tab as needed for pain",
+    "dosage": "As prescribed",
+    "frequency": "As prescribed",
+    "duration": "Standard",
+    "route": "Oral",
+    "instructions": "",
+    "notes": "",
+    "created_at": "2026-11-27T20:44:44.303Z"
+  }
+},
+{
+  "model": "myapp.prescriptionitem",
+  "pk": 9,
+  "fields": {
+    "prescription": 3,
+    "medicine_name": "Tab. Zolmitriptan 2.5mg - 1 tab at onset of headache",
+    "dosage": "As prescribed",
+    "frequency": "As prescribed",
+    "duration": "Standard",
+    "route": "Oral",
+    "instructions": "",
+    "notes": "",
+    "created_at": "2026-11-27T20:44:44.341Z"
+  }
+},
+{
+  "model": "myapp.prescriptionitem",
+  "pk": 10,
+  "fields": {
+    "prescription": 3,
+    "medicine_name": "Tab. Domperidone 10mg - 1 tab before meals",
+    "dosage": "As prescribed",
+    "frequency": "As prescribed",
+    "duration": "Standard",
+    "route": "Oral",
+    "instructions": "",
+    "notes": "",
+    "created_at": "2026-11-27T20:44:44.342Z"
+  }
+},
+{
+  "model": "myapp.prescriptionitem",
+  "pk": 11,
+  "fields": {
+    "prescription": 3,
+    "medicine_name": "Tab. Naproxen 250mg - 1 tab as needed for pain",
+    "dosage": "As prescribed",
+    "frequency": "As prescribed",
+    "duration": "Standard",
+    "route": "Oral",
+    "instructions": "",
+    "notes": "",
+    "created_at": "2026-11-27T20:44:44.342Z"
+  }
+},
+{
+  "model": "myapp.prescriptionitem",
+  "pk": 12,
+  "fields": {
+    "prescription": 3,
+    "medicine_name": "Syp. Ascoril D",
+    "dosage": "10 ml",
+    "frequency": "Thrice daily",
+    "duration": "5 days",
+    "route": "Oral",
+    "instructions": "After meals",
+    "notes": "",
+    "created_at": "2026-11-28T08:54:59.427Z"
+  }
+},
+{
+  "model": "myapp.prescriptionitem",
+  "pk": 13,
+  "fields": {
+    "prescription": 3,
+    "medicine_name": "Tab. Azithromycin 500mg",
+    "dosage": "1 Tablet",
+    "frequency": "Once daily",
+    "duration": "3 days",
+    "route": "Oral",
+    "instructions": "1 hour before lunch",
+    "notes": "",
+    "created_at": "2026-11-28T08:54:59.433Z"
+  }
+},
+{
+  "model": "myapp.prescriptionitem",
+  "pk": 14,
+  "fields": {
+    "prescription": 3,
+    "medicine_name": "Tab. Paracetamol 650mg",
+    "dosage": "1 Tablet",
+    "frequency": "As needed (SOS)",
+    "duration": "3 days",
+    "route": "Oral",
+    "instructions": "If fever > 100F",
+    "notes": "",
+    "created_at": "2026-11-28T08:54:59.439Z"
+  }
+},
+{
+  "model": "myapp.prescriptionitem",
+  "pk": 15,
+  "fields": {
+    "prescription": 4,
+    "medicine_name": "Syp. Ascoril D",
+    "dosage": "10 ml",
+    "frequency": "Thrice daily",
+    "duration": "5 days",
+    "route": "Oral",
+    "instructions": "After meals",
+    "notes": "",
+    "created_at": "2026-11-28T08:55:21.876Z"
+  }
+},
+{
+  "model": "myapp.prescriptionitem",
+  "pk": 16,
+  "fields": {
+    "prescription": 4,
+    "medicine_name": "Tab. Azithromycin 500mg",
+    "dosage": "1 Tablet",
+    "frequency": "Once daily",
+    "duration": "3 days",
+    "route": "Oral",
+    "instructions": "1 hour before lunch",
+    "notes": "",
+    "created_at": "2026-11-28T08:55:21.881Z"
+  }
+},
+{
+  "model": "myapp.prescriptionitem",
+  "pk": 17,
+  "fields": {
+    "prescription": 4,
+    "medicine_name": "Tab. Paracetamol 650mg",
+    "dosage": "1 Tablet",
+    "frequency": "As needed (SOS)",
+    "duration": "3 days",
+    "route": "Oral",
+    "instructions": "If fever > 100F",
+    "notes": "",
+    "created_at": "2026-11-28T08:55:21.887Z"
+  }
+},
+{
+  "model": "myapp.prescriptionitem",
+  "pk": 18,
+  "fields": {
+    "prescription": 5,
+    "medicine_name": "ZZ Zcddasx",
+    "dosage": "As prescribed",
+    "frequency": "As prescribed",
+    "duration": "Standard",
+    "route": "Oral",
+    "instructions": "",
+    "notes": "",
+    "created_at": "2026-11-29T09:10:46.048Z"
+  }
+}
+]

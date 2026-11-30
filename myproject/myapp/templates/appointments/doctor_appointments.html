@@ -1,0 +1,303 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="{{ request.COOKIES.user_theme|default:'light' }}">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Manage Appointments | PatientCare</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}"/>
+  <style>
+    :root{--sidebar-width:250px;--topbar-height:62px;}
+    body{font-family:'Poppins',sans-serif;background:#F0F4F8;overflow-x:hidden;}
+    .pc-sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-width);background:linear-gradient(180deg,#1565C0 0%,#0D47A1 100%);z-index:1050;display:flex;flex-direction:column;box-shadow:4px 0 20px rgba(13,71,161,.3);}
+    .sb-brand{display:flex;align-items:center;gap:10px;padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.12);}
+    .sb-brand .ico{width:38px;height:38px;background:rgba(255,255,255,.18);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.2rem;}
+    .sb-brand h6{color:#fff;font-weight:700;font-size:.9rem;margin:0;}
+    .sb-brand small{color:rgba(255,255,255,.55);font-size:.68rem;}
+    .sb-nav{flex:1;overflow-y:auto;padding:12px 0;}
+    .sb-label{color:rgba(255,255,255,.4);font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:10px 20px 3px;}
+    .sb-link{display:flex;align-items:center;gap:10px;padding:9px 20px;color:rgba(255,255,255,.75);text-decoration:none;font-size:.82rem;font-weight:500;transition:all .2s;}
+    .sb-link i{width:18px;text-align:center;}
+    .sb-link:hover{color:#fff;background:rgba(255,255,255,.1);}
+    .sb-link.active{color:#fff;background:rgba(255,255,255,.18);border-left:3px solid #69f0ae;}
+    .sb-foot{padding:14px 20px;border-top:1px solid rgba(255,255,255,.12);}
+    .pc-topbar{position:fixed;top:0;left:var(--sidebar-width);right:0;height:var(--topbar-height);background:#fff;border-bottom:1px solid #E3EAF4;display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:1040;}
+    .pc-main{margin-left:var(--sidebar-width);padding-top:var(--topbar-height);min-height:100vh;}
+    .pc-content{padding:24px;}
+
+    .nav-tabs .nav-link{border:none;border-bottom:3px solid transparent;color:#546E7A;font-weight:600;font-size:.88rem;padding:12px 20px;}
+    .nav-tabs .nav-link.active{border-color:#1565C0;color:#1565C0;background:transparent;}
+
+    .tbl-card{background:#fff;border-radius:16px;box-shadow:0 2px 16px rgba(21,101,192,.08);border:1px solid #EEF2F7;overflow:hidden;}
+    .data-table{width:100%;border-collapse:collapse;}
+    .data-table th{background:#F8FAFC;color:#78909C;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;padding:12px 16px;border-bottom:1px solid #EEF2F7;}
+    .data-table td{padding:13px 16px;border-bottom:1px solid #F5F7FA;vertical-align:middle;font-size:.84rem;color:#37474F;}
+    .data-table tr:hover td{background:#FAFCFF;}
+
+    .btn-approve{background:#E8F5E9;color:#2E7D32;border:none;padding:5px 12px;border-radius:8px;font-size:.76rem;font-weight:700;}
+    .btn-approve:hover{background:#C8E6C9;}
+    .btn-reject{background:#FFEBEE;color:#C62828;border:none;padding:5px 12px;border-radius:8px;font-size:.76rem;font-weight:700;}
+    .btn-reject:hover{background:#FFCDD2;}
+    .btn-complete{background:#E3F2FD;color:#1565C0;border:none;padding:5px 12px;border-radius:8px;font-size:.76rem;font-weight:700;}
+    .btn-complete:hover{background:#BBDEFB;}
+
+    .st-pending{background:#FFF3E0;color:#E65100;padding:4px 10px;border-radius:20px;font-size:.72rem;font-weight:700;}
+    .st-approved{background:#E8F5E9;color:#2E7D32;padding:4px 10px;border-radius:20px;font-size:.72rem;font-weight:700;}
+    .st-completed{background:#E3F2FD;color:#1565C0;padding:4px 10px;border-radius:20px;font-size:.72rem;font-weight:700;}
+
+    .sb-toggle{display:none;border:none;background:none;font-size:1.3rem;color:#1565C0;margin-right:10px;cursor:pointer;}
+    @media(max-width:991px){.pc-sidebar{transform:translateX(-100%);}.pc-sidebar.show{transform:translateX(0);}.pc-main{margin-left:0;}.pc-topbar{left:0;}.sb-toggle{display:block;}}
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="pc-sidebar" id="pcSb">
+  <div class="sb-brand">
+    <div class="ico"><i class="bi bi-hospital-fill"></i></div>
+    <div><h6>PatientCare</h6><small>MRCMS · Doctor</small></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-label">Main</div>
+    <a href="{% url 'myapp:doctor_portal' %}" class="sb-link"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+    <div class="sb-label">Patients</div>
+    <a href="{% url 'myapp:patient_list' %}" class="sb-link"><i class="bi bi-people-fill"></i> All Patients</a>
+    <div class="sb-label">Clinical</div>
+    <a href="{% url 'myapp:case_list' %}" class="sb-link"><i class="bi bi-clipboard2-pulse-fill"></i> Case Taking</a>
+    <div class="sb-label">Schedule</div>
+    <a href="{% url 'myapp:doctor_appointments' %}" class="sb-link active"><i class="bi bi-calendar2-check-fill"></i> Appointments</a>
+  </nav>
+  <div class="sb-foot"><a href="{% url 'myapp:logout' %}" class="sb-link" style="padding:9px 12px;border-radius:8px;background:rgba(255,255,255,.08);"><i class="bi bi-box-arrow-left"></i> Logout</a></div>
+</aside>
+
+<!-- TOPBAR -->
+<div class="pc-topbar">
+  <div class="d-flex align-items-center">
+    <button class="sb-toggle" onclick="document.getElementById('pcSb').classList.toggle('show')"><i class="bi bi-list"></i></button>
+    <div>
+      <div style="font-weight:700;font-size:.95rem;color:#1565C0;"><i class="bi bi-calendar-week me-2"></i>Appointment Management</div>
+      <div style="font-size:.72rem;color:#90A4AE;">Dr. {{ doctor.full_name }} &nbsp;•&nbsp; {{ doctor.specialization }}</div>
+    </div>
+  </div>
+  <a href="{% url 'myapp:case_create' %}" class="btn btn-sm btn-primary" style="border-radius:8px;">
+    <i class="bi bi-plus-circle me-1"></i> New Consultation Case
+  </a>
+</div>
+
+<!-- MAIN -->
+<div class="pc-main"><div class="pc-content">
+
+  {% if messages %}{% for msg in messages %}
+  <div class="alert alert-{{ msg.tags }} alert-dismissible fade show mb-3" role="alert" style="border-radius:12px;font-size:.85rem;">
+    {{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>{% endfor %}{% endif %}
+
+  <!-- TABS -->
+  <ul class="nav nav-tabs mb-4" id="apptTabs" role="tablist">
+    <li class="nav-item">
+      <button class="nav-link active" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending" type="button">
+        <i class="bi bi-hourglass-split me-1 text-warning"></i>Pending Requests ({{ pending_requests.count }})
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button">
+        <i class="bi bi-calendar-check me-1 text-success"></i>Upcoming & Approved ({{ upcoming.count }})
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" id="completed-tab" data-bs-toggle="tab" data-bs-target="#completed" type="button">
+        <i class="bi bi-check2-all me-1 text-primary"></i>Completed ({{ completed.count }})
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button">
+        <i class="bi bi-archive me-1 text-muted"></i>History / Cancelled ({{ history.count }})
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content" id="apptTabsContent">
+    
+    <!-- TAB 1: PENDING REQUESTS -->
+    <div class="tab-pane fade show active" id="pending" role="tabpanel">
+      <div class="tbl-card">
+        {% if pending_requests %}
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Patient</th>
+                <th>Requested Date & Slot</th>
+                <th>Contact</th>
+                <th>Reason for Visit</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in pending_requests %}
+              <tr>
+                <td>
+                  <strong>{{ a.patient.full_name }}</strong>
+                  <div class="small text-muted">{{ a.patient.age }}y / {{ a.patient.get_gender_display }} / {{ a.patient.blood_group }}</div>
+                </td>
+                <td>
+                  <div class="fw-bold text-dark">{{ a.appointment_date }}</div>
+                  <div class="small text-primary font-monospace">{{ a.appointment_time|time:"h:i A" }}</div>
+                </td>
+                <td>{{ a.patient.phone }}</td>
+                <td>{{ a.reason|default:"Consultation" }}</td>
+                <td>
+                  <div class="d-flex gap-2">
+                    <a href="{% url 'myapp:update_appointment_status' a.pk 'approve' %}" class="btn-approve text-decoration-none">
+                      <i class="bi bi-check-lg me-1"></i>Approve
+                    </a>
+                    <a href="{% url 'myapp:update_appointment_status' a.pk 'reject' %}" class="btn-reject text-decoration-none" onclick="return confirm('Reject this appointment request?')">
+                      <i class="bi bi-x-lg me-1"></i>Reject
+                    </a>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+          <i class="bi bi-check-circle fs-1 text-success opacity-50"></i>
+          <p class="mt-2 mb-0 fw-bold">No pending appointment requests.</p>
+          <small>All incoming patient requests have been reviewed.</small>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- TAB 2: UPCOMING & APPROVED -->
+    <div class="tab-pane fade" id="upcoming" role="tabpanel">
+      <div class="tbl-card">
+        {% if upcoming %}
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Patient</th>
+                <th>Schedule Date & Time</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in upcoming %}
+              <tr>
+                <td>
+                  <a href="{% url 'myapp:patient_detail' a.patient.pk %}" class="fw-bold text-primary text-decoration-none">
+                    {{ a.patient.full_name }}
+                  </a>
+                  <div class="small text-muted">{{ a.patient.phone }}</div>
+                </td>
+                <td>
+                  <div class="fw-bold text-dark">{{ a.appointment_date }}</div>
+                  <div class="small text-primary font-monospace">{{ a.appointment_time|time:"h:i A" }}</div>
+                </td>
+                <td>{{ a.reason|default:"Consultation" }}</td>
+                <td><span class="st-approved"><i class="bi bi-check-circle me-1"></i>{{ a.status }}</span></td>
+                <td>
+                  <div class="d-flex gap-2">
+                    <a href="{% url 'myapp:case_create' %}?patient_id={{ a.patient.pk }}" class="btn-complete text-decoration-none" title="Open Case Taking for this visit">
+                      <i class="bi bi-clipboard2-pulse me-1"></i>Start Case
+                    </a>
+                    <a href="{% url 'myapp:update_appointment_status' a.pk 'complete' %}" class="btn-approve text-decoration-none">
+                      <i class="bi bi-check2-all me-1"></i>Mark Done
+                    </a>
+                    <a href="{% url 'myapp:update_appointment_status' a.pk 'cancel' %}" class="btn-reject text-decoration-none" onclick="return confirm('Cancel this appointment?')">
+                      <i class="bi bi-slash-circle me-1"></i>Cancel
+                    </a>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+          <i class="bi bi-calendar-event fs-1 opacity-25"></i>
+          <p class="mt-2 mb-0 fw-bold">No upcoming appointments scheduled.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- TAB 3: COMPLETED -->
+    <div class="tab-pane fade" id="completed" role="tabpanel">
+      <div class="tbl-card">
+        {% if completed %}
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr><th>Patient</th><th>Date & Time</th><th>Reason</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              {% for a in completed %}
+              <tr>
+                <td>
+                  <a href="{% url 'myapp:patient_detail' a.patient.pk %}" class="fw-bold text-dark text-decoration-none">
+                    {{ a.patient.full_name }}
+                  </a>
+                </td>
+                <td>{{ a.appointment_date }} at {{ a.appointment_time|time:"h:i A" }}</td>
+                <td>{{ a.reason|default:"Consultation" }}</td>
+                <td><span class="st-completed"><i class="bi bi-check2-all me-1"></i>Completed</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">No completed appointments yet.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- TAB 4: HISTORY -->
+    <div class="tab-pane fade" id="history" role="tabpanel">
+      <div class="tbl-card">
+        {% if history %}
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr><th>Patient</th><th>Date & Time</th><th>Reason</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              {% for a in history %}
+              <tr>
+                <td>{{ a.patient.full_name }}</td>
+                <td>{{ a.appointment_date }} at {{ a.appointment_time|time:"h:i A" }}</td>
+                <td>{{ a.reason|default:"Consultation" }}</td>
+                <td>
+                  {% if a.status == 'Rejected' %}
+                  <span class="st-rejected">Rejected</span>
+                  {% else %}
+                  <span class="badge bg-secondary">{{ a.status }}</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">No cancelled or rejected appointments.</div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

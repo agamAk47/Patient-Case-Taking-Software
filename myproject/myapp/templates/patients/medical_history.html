@@ -1,0 +1,304 @@
+{% extends 'myapp/base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }} | PatientCare{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Top Action & Navigation -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+          {% if is_doctor_view %}
+          <li class="breadcrumb-item"><a href="{% url 'myapp:doctor_portal' %}" class="text-decoration-none">Doctor Portal</a></li>
+          <li class="breadcrumb-item"><a href="{% url 'myapp:patient_list' %}" class="text-decoration-none">Patients</a></li>
+          <li class="breadcrumb-item"><a href="{% url 'myapp:patient_detail' patient.pk %}" class="text-decoration-none">PT-{{ patient.pk|stringformat:"04d" }}</a></li>
+          {% else %}
+          <li class="breadcrumb-item"><a href="{% url 'myapp:patient_portal' %}" class="text-decoration-none">My Portal</a></li>
+          {% endif %}
+          <li class="breadcrumb-item active" aria-current="page">Medical History</li>
+        </ol>
+      </nav>
+      <h3 class="fw-bold mb-0 text-dark">
+        <i class="bi bi-clock-history text-primary me-2"></i>Chronological Medical History
+      </h3>
+    </div>
+
+    <div class="d-flex gap-2">
+      {% if is_doctor_view %}
+      <a href="{% url 'myapp:case_create' %}?patient_id={{ patient.pk }}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-circle me-1"></i>New Consultation Case
+      </a>
+      <a href="{% url 'myapp:patient_detail' patient.pk %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Patient Profile
+      </a>
+      {% else %}
+      <a href="{% url 'myapp:patient_portal' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-house me-1"></i>My Dashboard
+      </a>
+      <a href="{% url 'myapp:book_appointment' %}" class="btn btn-success btn-sm">
+        <i class="bi bi-calendar-plus me-1"></i>Book New Appointment
+      </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Patient Summary Card -->
+  <div class="card border-0 shadow-sm rounded-4 mb-4" style="background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%); color: #fff;">
+    <div class="card-body p-4">
+      <div class="row align-items-center gy-3">
+        <div class="col-auto">
+          <div class="rounded-circle d-flex align-items-center justify-content-center bg-white text-primary fw-bold fs-3 shadow-sm" style="width: 72px; height: 72px;">
+            {{ patient.full_name|slice:":2"|upper }}
+          </div>
+        </div>
+        <div class="col">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <h4 class="mb-0 fw-bold">{{ patient.full_name }}</h4>
+            <span class="badge bg-white text-primary fw-semibold px-3 py-1">PT-{{ patient.pk|stringformat:"04d" }}</span>
+          </div>
+          <p class="mb-2 text-white-50">
+            {{ patient.age }} yrs &nbsp;·&nbsp; {{ patient.get_gender_display }} &nbsp;·&nbsp; Blood Group: <strong>{{ patient.blood_group|default:"N/A" }}</strong>
+          </p>
+          <div class="d-flex flex-wrap gap-3 small text-white-75">
+            <span><i class="bi bi-telephone-fill me-1"></i>{{ patient.phone }}</span>
+            {% if patient.email %}<span><i class="bi bi-envelope-fill me-1"></i>{{ patient.email }}</span>{% endif %}
+            <span><i class="bi bi-geo-alt-fill me-1"></i>{{ patient.address|truncatechars:40|default:"Address on file" }}</span>
+          </div>
+        </div>
+        <div class="col-md-auto text-md-end border-start border-white-50 ps-md-4">
+          <div class="text-white-50 small text-uppercase fw-semibold">Consultations Logged</div>
+          <div class="display-6 fw-bold mb-0">{{ total_cases }}</div>
+          <small class="text-white-50">Chronological Records</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chronological Consultations Stream -->
+  <div class="row g-4">
+    <div class="col-lg-12">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0 text-secondary">
+          <i class="bi bi-journal-medical me-2 text-primary"></i>Consultation Records (Chronological Order)
+        </h5>
+        <span class="badge bg-light text-muted border px-3 py-2">
+          Newest Consultations First
+        </span>
+      </div>
+
+      {% if cases %}
+        {% for case in cases %}
+        <div class="card border-0 shadow-sm rounded-4 mb-4 position-relative overflow-hidden">
+          <!-- Status Banner Top Border -->
+          <div style="height: 5px; background: {% if case.status == 'completed' %}#198754{% else %}#ffc107{% endif %};"></div>
+
+          <div class="card-body p-4">
+            <div class="row gy-3">
+
+              <!-- Case Meta & Doctor -->
+              <div class="col-md-4 border-end">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-1 font-monospace">
+                    {{ case.case_number }}
+                  </span>
+                  {% if case.status == 'completed' %}
+                  <span class="badge bg-success-subtle text-success"><i class="bi bi-check2-circle me-1"></i>Completed</span>
+                  {% else %}
+                  <span class="badge bg-warning-subtle text-warning"><i class="bi bi-hourglass-split me-1"></i>Draft</span>
+                  {% endif %}
+                </div>
+
+                <div class="mb-3">
+                  <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.7rem;">Consultation Date</small>
+                  <div class="fw-bold fs-5 text-dark">
+                    <i class="bi bi-calendar-event text-primary me-1"></i>{{ case.case_date|date:"d M Y" }}
+                  </div>
+                </div>
+
+                <div class="p-3 bg-light rounded-3 mb-3">
+                  <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.7rem;">Attending Physician</small>
+                  <div class="fw-bold text-dark fs-6">Dr. {{ case.doctor.full_name }}</div>
+                  <div class="text-muted small">{{ case.doctor.specialization }}</div>
+                  {% if case.doctor.registration_number %}
+                  <div class="text-muted font-monospace" style="font-size: 0.75rem;">Reg: {{ case.doctor.registration_number }}</div>
+                  {% endif %}
+                </div>
+
+                <!-- Vital Signs Snapshot if available -->
+                {% if case.vitals %}
+                <div class="card bg-body-tertiary border-0 p-2 mb-3">
+                  <small class="text-muted fw-bold mb-1" style="font-size: 0.7rem;">VITALS SNAPSHOT</small>
+                  <div class="row g-2 text-center" style="font-size: 0.78rem;">
+                    <div class="col-6">
+                      <span class="text-muted d-block">BP</span>
+                      <strong>{{ case.vitals.blood_pressure|default:"—" }}</strong>
+                    </div>
+                    <div class="col-6">
+                      <span class="text-muted d-block">Pulse</span>
+                      <strong>{{ case.vitals.pulse_rate|default:"—" }} bpm</strong>
+                    </div>
+                    <div class="col-6">
+                      <span class="text-muted d-block">Temp</span>
+                      <strong>{{ case.vitals.temperature|default:"—" }} °F</strong>
+                    </div>
+                    <div class="col-6">
+                      <span class="text-muted d-block">BMI</span>
+                      <strong>{{ case.vitals.bmi|default:"—" }}</strong>
+                    </div>
+                  </div>
+                </div>
+                {% endif %}
+
+                <!-- Action Links -->
+                <div class="d-grid gap-2">
+                  <a href="{% url 'myapp:case_detail' case.pk %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-clipboard2-fill me-1"></i>Full Case File
+                  </a>
+                  {% if case.prescription %}
+                  <a href="{% url 'myapp:prescription_detail' case.prescription.pk %}" class="btn btn-sm btn-outline-success">
+                    <i class="bi bi-prescription2 me-1"></i>View / Print Prescription
+                  </a>
+                  {% endif %}
+                </div>
+              </div>
+
+              <!-- Clinical Details: Complaint, Diagnosis & Treatment -->
+              <div class="col-md-8 ps-md-4">
+
+                <!-- 1. Chief Complaint -->
+                <div class="mb-3">
+                  <h6 class="fw-bold text-dark mb-1">
+                    <i class="bi bi-chat-square-text text-danger me-2"></i>Presenting Complaint & History
+                  </h6>
+                  <p class="text-secondary mb-0 bg-light p-3 rounded-3" style="font-size: 0.9rem;">
+                    {{ case.presenting_complaint|default:"No presenting complaint recorded." }}
+                  </p>
+                </div>
+
+                <!-- 2. Diagnoses -->
+                <div class="mb-3">
+                  <h6 class="fw-bold text-dark mb-2">
+                    <i class="bi bi-diagram-3 text-info me-2"></i>Clinical Diagnoses
+                  </h6>
+                  {% if case.diagnoses.all %}
+                  <div class="d-flex flex-wrap gap-2">
+                    {% for diag in case.diagnoses.all %}
+                    <div class="border rounded-3 p-2 bg-white shadow-sm flex-grow-1" style="min-width: 200px;">
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="badge bg-info-subtle text-info text-uppercase fw-semibold" style="font-size: 0.65rem;">
+                          {{ diag.get_diagnosis_type_display|default:diag.diagnosis_type|default:"Diagnosis" }}
+                        </span>
+                        {% if diag.icd_code %}
+                        <span class="badge bg-secondary-subtle text-secondary font-monospace" style="font-size: 0.65rem;">
+                          ICD-10: {{ diag.icd_code }}
+                        </span>
+                        {% endif %}
+                      </div>
+                      <div class="fw-bold text-dark" style="font-size: 0.88rem;">{{ diag.diagnosis_text }}</div>
+                      {% if diag.notes %}<small class="text-muted d-block mt-1">{{ diag.notes }}</small>{% endif %}
+                    </div>
+                    {% endfor %}
+                  </div>
+                  {% else %}
+                  <p class="text-muted small fst-italic mb-0">No formal diagnosis attached to this consultation.</p>
+                  {% endif %}
+                </div>
+
+                <!-- 3. Treatment Plan & Doctor's Advice -->
+                <div class="mb-3">
+                  <h6 class="fw-bold text-dark mb-1">
+                    <i class="bi bi-activity text-success me-2"></i>Treatment Plan & Clinical Notes
+                  </h6>
+                  <div class="p-3 bg-light rounded-3 text-secondary" style="font-size: 0.9rem; line-height: 1.6;">
+                    {% if case.treatment_plan %}
+                    <p class="mb-1">{{ case.treatment_plan|linebreaksbr }}</p>
+                    {% else %}
+                    <p class="text-muted fst-italic mb-0">No specific treatment plan recorded.</p>
+                    {% endif %}
+
+                    {% if case.case_notes %}
+                    <div class="mt-2 pt-2 border-top border-light-subtle">
+                      <small class="text-muted fw-bold">Notes:</small>
+                      <small class="text-secondary d-block">{{ case.case_notes }}</small>
+                    </div>
+                    {% endif %}
+                  </div>
+                </div>
+
+                <!-- 4. Prescribed Medications -->
+                {% if case.prescription and case.prescription.items.all %}
+                <div class="mb-3">
+                  <h6 class="fw-bold text-dark mb-2">
+                    <i class="bi bi-capsule text-warning me-2"></i>Prescribed Medicines
+                  </h6>
+                  <div class="table-responsive">
+                    <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 0.82rem;">
+                      <thead class="table-light">
+                        <tr>
+                          <th>Medicine</th>
+                          <th>Dosage</th>
+                          <th>Frequency</th>
+                          <th>Duration</th>
+                          <th>Instructions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for item in case.prescription.items.all %}
+                        <tr>
+                          <td class="fw-bold text-dark">{{ item.medicine_name }}</td>
+                          <td>{{ item.dosage|default:"—" }}</td>
+                          <td><span class="badge bg-light text-dark border">{{ item.frequency|default:"—" }}</span></td>
+                          <td>{{ item.duration|default:"—" }}</td>
+                          <td class="text-muted">{{ item.instructions|default:"As advised" }}</td>
+                        </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                {% endif %}
+
+                <!-- Follow-up Alert -->
+                {% if case.follow_up_date %}
+                <div class="alert alert-info py-2 px-3 d-flex align-items-center mb-0 mt-3 rounded-3" style="font-size: 0.85rem;">
+                  <i class="bi bi-calendar-check me-2 fs-5"></i>
+                  <div>
+                    Recommended Follow-up Date: <strong>{{ case.follow_up_date|date:"d M Y" }}</strong>
+                  </div>
+                </div>
+                {% endif %}
+
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+
+      {% else %}
+      <!-- Empty State -->
+      <div class="card border-0 shadow-sm rounded-4 text-center py-5">
+        <div class="card-body">
+          <i class="bi bi-journal-x display-1 text-muted opacity-50"></i>
+          <h4 class="fw-bold mt-3 text-secondary">No Consultation Records Found</h4>
+          <p class="text-muted mb-4">There are no consultation or case records in this patient's medical history yet.</p>
+          {% if is_doctor_view %}
+          <a href="{% url 'myapp:case_create' %}?patient_id={{ patient.pk }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>Start First Case Consultation
+          </a>
+          {% else %}
+          <a href="{% url 'myapp:book_appointment' %}" class="btn btn-success">
+            <i class="bi bi-calendar2-plus me-1"></i>Book Doctor Appointment
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

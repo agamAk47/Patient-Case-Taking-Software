@@ -1,0 +1,206 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="{{ request.COOKIES.user_theme|default:'light' }}">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Clinical Reports & Analytics | PatientCare</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}"/>
+  <style>
+    :root{--sidebar-width:260px;--topbar-height:65px;}
+    body{font-family:'Poppins',sans-serif;background:#F0F4F8;overflow-x:hidden;}
+    .pc-sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-width);background:linear-gradient(180deg,#1565C0 0%,#0D47A1 60%,#0A3A8A 100%);z-index:1050;display:flex;flex-direction:column;box-shadow:4px 0 24px rgba(13,71,161,.35);transition:transform .3s ease;}
+    .pc-sidebar-brand{display:flex;align-items:center;gap:12px;padding:20px 24px;border-bottom:1px solid rgba(255,255,255,.12);}
+    .brand-icon{width:42px;height:42px;background:rgba(255,255,255,.18);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#fff;}
+    .pc-sidebar-brand h6{color:#fff;font-weight:700;font-size:.95rem;margin:0;}
+    .pc-sidebar-brand small{color:rgba(255,255,255,.65);font-size:.72rem;}
+    .pc-nav{flex:1;overflow-y:auto;padding:16px 0;}
+    .pc-nav-label{color:rgba(255,255,255,.45);font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;padding:12px 24px 4px;margin-top:8px;}
+    .pc-nav-link{display:flex;align-items:center;gap:12px;padding:10px 24px;color:rgba(255,255,255,.75);text-decoration:none;font-size:.85rem;font-weight:500;transition:all .2s;margin:1px 0;}
+    .pc-nav-link i{font-size:1rem;width:20px;text-align:center;}
+    .pc-nav-link:hover{color:#fff;background:rgba(255,255,255,.1);}
+    .pc-nav-link.active{color:#fff;background:rgba(255,255,255,.18);border-left:3px solid #69f0ae;}
+    
+    .pc-topbar{position:fixed;top:0;left:var(--sidebar-width);right:0;height:var(--topbar-height);background:#fff;border-bottom:1px solid #E3EAF4;display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:1040;}
+    .pc-main{margin-left:var(--sidebar-width);padding-top:var(--topbar-height);min-height:100vh;}
+    .pc-content{padding:28px;}
+
+    .stat-card{background:#fff;border-radius:16px;padding:22px 24px;box-shadow:0 2px 14px rgba(21,101,192,.08);border:1px solid #EEF2F7;display:flex;align-items:center;justify-content:space-between;}
+    .tbl-card{background:#fff;border-radius:16px;box-shadow:0 2px 14px rgba(21,101,192,.08);border:1px solid #EEF2F7;overflow:hidden;}
+    .tbl-head{padding:18px 24px;border-bottom:1px solid #F5F7FA;display:flex;align-items:center;justify-content:space-between;}
+
+    .sidebar-toggle{display:none;border:none;background:none;font-size:1.4rem;color:#1565C0;margin-right:12px;cursor:pointer;}
+    @media(max-width:991px){.pc-sidebar{transform:translateX(-100%);}.pc-sidebar.show{transform:translateX(0);}.pc-main{margin-left:0;}.pc-topbar{left:0;}.sidebar-toggle{display:block;}}
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="pc-sidebar" id="pcSidebar">
+  <div class="pc-sidebar-brand">
+    <div class="brand-icon"><i class="bi bi-hospital-fill"></i></div>
+    <div><h6>PatientCare</h6><small>MRCMS v1.0</small></div>
+  </div>
+  <nav class="pc-nav">
+    <div class="pc-nav-label">Main</div>
+    <a href="{% url 'myapp:doctor_portal' %}" class="pc-nav-link"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+    <a href="{% url 'myapp:doctor_profile_edit' %}" class="pc-nav-link"><i class="bi bi-person-gear"></i> Edit Profile</a>
+    <div class="pc-nav-label">Patients</div>
+    <a href="{% url 'myapp:patient_list' %}" class="pc-nav-link"><i class="bi bi-people-fill"></i> All Patients</a>
+    <div class="pc-nav-label">Clinical</div>
+    <a href="{% url 'myapp:case_list' %}" class="pc-nav-link"><i class="bi bi-clipboard2-pulse-fill"></i> Case Taking</a>
+    <a href="{% url 'myapp:prescription_list' %}" class="pc-nav-link"><i class="bi bi-prescription2"></i> Prescriptions</a>
+    <div class="pc-nav-label">Schedule</div>
+    <a href="{% url 'myapp:doctor_appointments' %}" class="pc-nav-link"><i class="bi bi-calendar2-check-fill"></i> Appointments</a>
+    <a href="{% url 'myapp:doctor_visit_history' %}" class="pc-nav-link"><i class="bi bi-clock-history"></i> Visit History</a>
+    <a href="{% url 'myapp:doctor_reports' %}" class="pc-nav-link active"><i class="bi bi-bar-chart-fill"></i> Reports</a>
+  </nav>
+  <div style="padding:16px 24px;border-top:1px solid rgba(255,255,255,.12);">
+    <a href="{% url 'myapp:logout' %}" class="pc-nav-link" style="padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.08);">
+      <i class="bi bi-box-arrow-left"></i> Logout
+    </a>
+  </div>
+</aside>
+
+<!-- TOPBAR -->
+<div class="pc-topbar">
+  <div class="d-flex align-items-center">
+    <button class="sidebar-toggle" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+    <div>
+      <h5 class="mb-0 fw-bold text-primary"><i class="bi bi-bar-chart-fill me-2"></i>Clinical Practice Reports</h5>
+      <small class="text-muted">Analytics, Case Distribution, and Consultation Metrics</small>
+    </div>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <a href="{% url 'myapp:doctor_portal' %}" class="btn btn-sm btn-outline-primary" style="border-radius:9px;">
+      <i class="bi bi-arrow-left me-1"></i>Dashboard
+    </a>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="pc-main"><div class="pc-content">
+
+  <!-- Overview Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div>
+          <div class="text-muted small fw-bold text-uppercase">Total Cases</div>
+          <h2 class="mb-0 fw-bold text-primary">{{ total_cases }}</h2>
+          <small class="text-success"><i class="bi bi-check-circle me-1"></i>Lifetime</small>
+        </div>
+        <div class="p-3 bg-primary-subtle text-primary rounded-4"><i class="bi bi-folder-fill fs-3"></i></div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div>
+          <div class="text-muted small fw-bold text-uppercase">Prescriptions</div>
+          <h2 class="mb-0 fw-bold text-success">{{ total_prescriptions }}</h2>
+          <small class="text-muted">Digital Rx Issued</small>
+        </div>
+        <div class="p-3 bg-success-subtle text-success rounded-4"><i class="bi bi-prescription2 fs-3"></i></div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div>
+          <div class="text-muted small fw-bold text-uppercase">Appointments</div>
+          <h2 class="mb-0 fw-bold text-warning">{{ appt_counts.total }}</h2>
+          <small class="text-warning fw-bold">{{ appt_counts.pending }} Pending</small>
+        </div>
+        <div class="p-3 bg-warning-subtle text-warning rounded-4"><i class="bi bi-calendar2-check fs-3"></i></div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div>
+          <div class="text-muted small fw-bold text-uppercase">Completed Cases</div>
+          <h2 class="mb-0 fw-bold text-info">{{ status_counts.completed }}</h2>
+          <small class="text-muted">Finished visits</small>
+        </div>
+        <div class="p-3 bg-info-subtle text-info rounded-4"><i class="bi bi-clipboard2-check fs-3"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Breakdowns -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="tbl-card h-100">
+        <div class="tbl-head">
+          <h6 class="mb-0 fw-bold"><i class="bi bi-pie-chart-fill text-primary me-2"></i>Consultation Status Breakdown</h6>
+        </div>
+        <div class="p-4">
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small fw-bold mb-1">
+              <span>Completed Consultations</span>
+              <span>{{ status_counts.completed }}</span>
+            </div>
+            <div class="progress" style="height: 10px;">
+              <div class="progress-bar bg-success" style="width: 75%;"></div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small fw-bold mb-1">
+              <span>In Progress / Review</span>
+              <span>{{ status_counts.in_progress }}</span>
+            </div>
+            <div class="progress" style="height: 10px;">
+              <div class="progress-bar bg-warning" style="width: 20%;"></div>
+            </div>
+          </div>
+          <div>
+            <div class="d-flex justify-content-between small fw-bold mb-1">
+              <span>Draft Records</span>
+              <span>{{ status_counts.draft }}</span>
+            </div>
+            <div class="progress" style="height: 10px;">
+              <div class="progress-bar bg-secondary" style="width: 5%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="tbl-card h-100">
+        <div class="tbl-head">
+          <h6 class="mb-0 fw-bold"><i class="bi bi-calendar-event-fill text-warning me-2"></i>Appointment Schedule Statistics</h6>
+        </div>
+        <div class="p-4">
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent">
+              <span><i class="bi bi-hourglass-split text-warning me-2"></i>Pending Approval Requests</span>
+              <span class="badge bg-warning rounded-pill">{{ appt_counts.pending }}</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent">
+              <span><i class="bi bi-check-circle-fill text-success me-2"></i>Approved Upcoming Visits</span>
+              <span class="badge bg-success rounded-pill">{{ appt_counts.approved }}</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent">
+              <span><i class="bi bi-calendar-check-fill text-info me-2"></i>Completed Consultations</span>
+              <span class="badge bg-info rounded-pill">{{ appt_counts.completed }}</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent">
+              <span><i class="bi bi-x-circle-fill text-danger me-2"></i>Cancelled Bookings</span>
+              <span class="badge bg-danger rounded-pill">{{ appt_counts.cancelled }}</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function toggleSidebar(){document.getElementById('pcSidebar').classList.toggle('show');}
+</script>
+</body>
+</html>

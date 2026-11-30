@@ -1,0 +1,198 @@
+{% extends 'myapp/base.html' %}
+{% load static %}
+
+{% block title %}Contact Us | PatientCare MRCMS{% endblock %}
+{% block nav_contact %}active{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HERO -->
+<section class="page-hero">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-3">
+        <li class="breadcrumb-item"><a href="{% url 'myapp:home' %}"><i class="bi bi-house-door me-1"></i>Home</a></li>
+        <li class="breadcrumb-item active">Contact Us</li>
+      </ol>
+    </nav>
+    <h1><i class="bi bi-envelope me-2"></i>Contact Us</h1>
+    <p class="mt-2 mb-0" style="color:rgba(255,255,255,.8); max-width:520px;">
+      Have a question, feedback, or need support? We're here to help.
+      Reach out and we'll get back to you as soon as possible.
+    </p>
+  </div>
+</section>
+
+<!-- CONTACT INFO CARDS -->
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4 mb-5">
+      <div class="col-sm-6 col-lg-3">
+        <div class="contact-info-card">
+          <div class="ci-icon f-blue"><i class="bi bi-geo-alt-fill"></i></div>
+          <h6 class="fw-700 mb-1">Our Address</h6>
+          <p class="text-muted small mb-0">123 Health Street, Medical City,<br/>India – 110001</p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="contact-info-card">
+          <div class="ci-icon f-green"><i class="bi bi-telephone-fill"></i></div>
+          <h6 class="fw-700 mb-1">Phone Number</h6>
+          <p class="text-muted small mb-0">+91 98765 43210<br/>+91 11234 56789</p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="contact-info-card">
+          <div class="ci-icon f-orange"><i class="bi bi-envelope-fill"></i></div>
+          <h6 class="fw-700 mb-1">Email Address</h6>
+          <p class="text-muted small mb-0">info@patientcare.com<br/>support@patientcare.com</p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="contact-info-card">
+          <div class="ci-icon f-purple"><i class="bi bi-clock-fill"></i></div>
+          <h6 class="fw-700 mb-1">Working Hours</h6>
+          <p class="text-muted small mb-0">Mon–Fri: 9 AM – 6 PM<br/>Saturday: 10 AM – 3 PM</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORM + MAP -->
+    <div class="row g-4">
+
+      <!-- Contact Form -->
+      <div class="col-lg-7">
+        <div class="contact-form-wrap">
+          <h4 class="fw-700 text-dark mb-1"><i class="bi bi-chat-left-text me-2 text-primary"></i>Send Us a Message</h4>
+          <p class="text-muted small mb-4">Fill in the form below and we'll reply within 24 hours.</p>
+
+          <form id="contactForm" novalidate>
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">First Name <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-person"></i></span>
+                  <input type="text" class="form-control" placeholder="John" required />
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Last Name <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-person"></i></span>
+                  <input type="text" class="form-control" placeholder="Doe" required />
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Email Address <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                  <input type="email" class="form-control" placeholder="you@example.com" required />
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Phone Number</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                  <input type="tel" class="form-control" placeholder="+91 98765 43210" />
+                </div>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Subject <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-tag"></i></span>
+                  <select class="form-select" required>
+                    <option value="" disabled selected>Select a subject…</option>
+                    <option>General Inquiry</option>
+                    <option>Technical Support</option>
+                    <option>Patient Record Query</option>
+                    <option>Appointment Related</option>
+                    <option>Feedback / Suggestion</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Message <span class="text-danger">*</span></label>
+                <textarea class="form-control" rows="5" placeholder="Write your message here…" required style="border-radius:10px;"></textarea>
+              </div>
+              <div class="col-12">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="privacyCheck" required />
+                  <label class="form-check-label text-muted small" for="privacyCheck">
+                    I agree to the <a href="#" class="text-primary">Privacy Policy</a> and consent to being contacted.
+                  </label>
+                </div>
+              </div>
+              <div class="col-12 mt-2">
+                <button type="submit" class="btn btn-pc btn-pc-primary w-100 py-3">
+                  <i class="bi bi-send me-2"></i>Send Message
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Map & Extra Info -->
+      <div class="col-lg-5">
+        <div class="map-wrap mb-4" style="border-radius:14px; overflow:hidden; box-shadow:var(--pc-shadow);">
+          <div class="map-placeholder" style="min-height:280px;">
+            <i class="bi bi-geo-alt-fill" style="font-size:3.5rem; color:var(--pc-primary); margin-bottom:16px;"></i>
+            <h6 class="fw-700 text-primary">PatientCare MRCMS</h6>
+            <p class="text-muted small text-center px-4">123 Health Street, Medical City, India</p>
+            <a href="https://maps.google.com" target="_blank" class="btn btn-pc btn-pc-primary btn-sm mt-2">
+              <i class="bi bi-map me-1"></i>Open in Maps
+            </a>
+          </div>
+        </div>
+
+        <!-- Social -->
+        <div class="bg-white rounded-4 p-4 shadow-sm">
+          <h6 class="fw-700 mb-3"><i class="bi bi-share me-2 text-primary"></i>Connect With Us</h6>
+          <div class="d-flex flex-column gap-2">
+            <a href="#" class="d-flex align-items-center gap-3 p-3 rounded-3 text-decoration-none" style="background:#f8faff; transition:.2s;" onmouseover="this.style.background='#e3f2fd'" onmouseout="this.style.background='#f8faff'">
+              <i class="bi bi-facebook text-primary fs-5"></i>
+              <span class="small fw-500 text-dark">Facebook</span>
+            </a>
+            <a href="#" class="d-flex align-items-center gap-3 p-3 rounded-3 text-decoration-none" style="background:#f8faff; transition:.2s;" onmouseover="this.style.background='#e3f2fd'" onmouseout="this.style.background='#f8faff'">
+              <i class="bi bi-twitter-x text-dark fs-5"></i>
+              <span class="small fw-500 text-dark">Twitter / X</span>
+            </a>
+            <a href="#" class="d-flex align-items-center gap-3 p-3 rounded-3 text-decoration-none" style="background:#f8faff; transition:.2s;" onmouseover="this.style.background='#e3f2fd'" onmouseout="this.style.background='#f8faff'">
+              <i class="bi bi-linkedin text-primary fs-5"></i>
+              <span class="small fw-500 text-dark">LinkedIn</span>
+            </a>
+            <a href="#" class="d-flex align-items-center gap-3 p-3 rounded-3 text-decoration-none" style="background:#f8faff; transition:.2s;" onmouseover="this.style.background='#e3f2fd'" onmouseout="this.style.background='#f8faff'">
+              <i class="bi bi-instagram" style="color:#E1306C; font-size:1.1rem;"></i>
+              <span class="small fw-500 text-dark">Instagram</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{% block extra_js %}
+<script>
+document.getElementById('contactForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  if (!this.checkValidity()) {
+    this.classList.add('was-validated');
+    return;
+  }
+  const btn = this.querySelector('[type="submit"]');
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Sending…';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.innerHTML = '<i class="bi bi-check-circle me-2"></i>Message Sent!';
+    btn.classList.replace('btn-pc-primary','btn-pc-success');
+    this.reset();
+  }, 1800);
+});
+</script>
+{% endblock %}
+
+{% endblock %}

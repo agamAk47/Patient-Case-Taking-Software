@@ -1,0 +1,424 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="{{ request.COOKIES.user_theme|default:'light' }}">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Case #{{ case.case_number }} | PatientCare</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}"/>
+  <style>
+    :root{--sidebar-width:250px;--topbar-height:62px;}
+    body{font-family:'Poppins',sans-serif;background:#F0F4F8;overflow-x:hidden;}
+    .pc-sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-width);background:linear-gradient(180deg,#1565C0 0%,#0D47A1 100%);z-index:1050;display:flex;flex-direction:column;}
+    .sb-brand{display:flex;align-items:center;gap:10px;padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.12);}
+    .sb-brand .ico{width:38px;height:38px;background:rgba(255,255,255,.18);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.2rem;}
+    .sb-brand h6{color:#fff;font-weight:700;font-size:.9rem;margin:0;}
+    .sb-brand small{color:rgba(255,255,255,.55);font-size:.68rem;}
+    .sb-nav{flex:1;overflow-y:auto;padding:12px 0;}
+    .sb-label{color:rgba(255,255,255,.4);font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:10px 20px 3px;}
+    .sb-link{display:flex;align-items:center;gap:10px;padding:9px 20px;color:rgba(255,255,255,.75);text-decoration:none;font-size:.82rem;font-weight:500;transition:all .2s;}
+    .sb-link i{width:18px;text-align:center;}
+    .sb-link:hover{color:#fff;background:rgba(255,255,255,.1);}
+    .sb-link.active{color:#fff;background:rgba(255,255,255,.18);border-left:3px solid #69f0ae;}
+    .sb-foot{padding:14px 20px;border-top:1px solid rgba(255,255,255,.12);}
+    .pc-topbar{position:fixed;top:0;left:var(--sidebar-width);right:0;height:var(--topbar-height);background:#fff;border-bottom:1px solid #E3EAF4;display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:1040;}
+    .pc-main{margin-left:var(--sidebar-width);padding-top:var(--topbar-height);min-height:100vh;}
+    .pc-content{padding:24px;}
+
+    /* Clinical sheet */
+    .clinical-paper{background:#fff;border-radius:16px;box-shadow:0 4px 24px rgba(21,101,192,.08);border:1px solid #E3EAF4;overflow:hidden;margin-bottom:30px;}
+    .paper-header{background:linear-gradient(135deg,#0D47A1,#1565C0);color:#fff;padding:26px 32px;}
+    .paper-body{padding:32px;}
+    
+    .section-box{margin-bottom:26px;padding-bottom:20px;border-bottom:1px solid #EEF2F7;}
+    .section-box:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+    .sec-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+    .sec-badge{background:#E3F2FD;color:#1565C0;padding:4px 10px;border-radius:8px;font-size:.78rem;font-weight:700;}
+    .sec-title{font-size:.95rem;font-weight:700;color:#0D1B2A;margin:0;}
+    
+    .info-label{font-size:.72rem;color:#78909C;text-transform:uppercase;font-weight:700;letter-spacing:.5px;margin-bottom:2px;}
+    .info-val{font-size:.88rem;color:#263238;font-weight:600;}
+
+    .vitals-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));gap:12px;margin-top:10px;}
+    .vital-tile{background:#F8FAFC;border:1px solid #EEF2F7;border-radius:12px;padding:12px;text-align:center;}
+    .vital-tile .v-num{font-size:1.25rem;font-weight:800;color:#1565C0;line-height:1.2;}
+    .vital-tile .v-unit{font-size:.7rem;color:#90A4AE;font-weight:600;}
+    .vital-tile .v-title{font-size:.68rem;text-transform:uppercase;color:#546E7A;font-weight:700;margin-top:4px;}
+
+    .rx-table{width:100%;border-collapse:collapse;margin-top:10px;}
+    .rx-table th{background:#F8FAFC;padding:10px 14px;font-size:.72rem;color:#78909C;text-transform:uppercase;border-bottom:1px solid #EEF2F7;}
+    .rx-table td{padding:12px 14px;border-bottom:1px solid #F5F7FA;font-size:.85rem;}
+
+    .sb-toggle{display:none;border:none;background:none;font-size:1.3rem;color:#1565C0;margin-right:10px;cursor:pointer;}
+    @media(max-width:991px){.pc-sidebar{transform:translateX(-100%);}.pc-sidebar.show{transform:translateX(0);}.pc-main{margin-left:0;}.pc-topbar{left:0;}.sb-toggle{display:block;}}
+    
+    @media print{
+      .pc-sidebar, .pc-topbar, .no-print{display:none !important;}
+      .pc-main{margin:0 !important;padding:0 !important;}
+      .clinical-paper{box-shadow:none !important;border:none !important;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="pc-sidebar" id="pcSb">
+  <div class="sb-brand">
+    <div class="ico"><i class="bi bi-hospital-fill"></i></div>
+    <div><h6>PatientCare</h6><small>MRCMS</small></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-label">Main</div>
+    <a href="{% url 'myapp:doctor_portal' %}" class="sb-link"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+    <div class="sb-label">Patients</div>
+    <a href="{% url 'myapp:patient_list' %}" class="sb-link"><i class="bi bi-people-fill"></i> All Patients</a>
+    <div class="sb-label">Clinical</div>
+    <a href="{% url 'myapp:case_list' %}" class="sb-link active"><i class="bi bi-clipboard2-pulse-fill"></i> Case Taking</a>
+    <a href="{% url 'myapp:case_create' %}" class="sb-link"><i class="bi bi-plus-circle-fill"></i> New Case</a>
+  </nav>
+  <div class="sb-foot"><a href="{% url 'myapp:logout' %}" class="sb-link" style="padding:9px 12px;border-radius:8px;background:rgba(255,255,255,.08);"><i class="bi bi-box-arrow-left"></i> Logout</a></div>
+</aside>
+
+<!-- TOPBAR -->
+<div class="pc-topbar">
+  <div class="d-flex align-items-center">
+    <button class="sb-toggle" onclick="document.getElementById('pcSb').classList.toggle('show')"><i class="bi bi-list"></i></button>
+    <div>
+      <div style="font-weight:700;font-size:.95rem;color:#1565C0;"><i class="bi bi-file-earmark-medical me-2"></i>Case Details: #{{ case.case_number }}</div>
+      <div style="font-size:.72rem;color:#90A4AE;">Clinical Records / {{ patient.full_name }}</div>
+    </div>
+  </div>
+  <div class="d-flex gap-2 align-items-center no-print">
+    <button onclick="window.print()" class="btn btn-sm btn-outline-secondary" style="border-radius:8px;">
+      <i class="bi bi-printer me-1"></i> Print Case
+    </button>
+    {% if prescription %}
+    <a href="{% url 'myapp:prescription_detail' prescription.pk %}" class="btn btn-sm btn-success text-white" style="border-radius:8px;font-weight:600;">
+      <i class="bi bi-prescription2 me-1"></i> View Prescription (Rx)
+    </a>
+    {% endif %}
+    {% if not request.user.patient_profile %}
+    <a href="{% url 'myapp:case_diagnosis_manage' case.pk %}" class="btn btn-sm btn-outline-primary" style="border-radius:8px;">
+      <i class="bi bi-heart-pulse me-1"></i> Diagnosis
+    </a>
+    <a href="{% url 'myapp:prescription_create' case.pk %}" class="btn btn-sm btn-primary" style="border-radius:8px;">
+      <i class="bi bi-prescription me-1"></i> Write Rx
+    </a>
+    <a href="{% url 'myapp:case_edit' case.pk %}" class="btn btn-sm btn-warning text-white" style="border-radius:8px;font-weight:600;">
+      <i class="bi bi-pencil-square me-1"></i> Edit Case
+    </a>
+    <a href="{% url 'myapp:case_list' %}" class="btn btn-sm btn-outline-primary" style="border-radius:8px;">
+      <i class="bi bi-arrow-left me-1"></i> All Cases
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="pc-main"><div class="pc-content">
+
+  {% if messages %}{% for msg in messages %}
+  <div class="alert alert-{{ msg.tags }} alert-dismissible fade show mb-3 no-print" role="alert" style="border-radius:12px;font-size:.85rem;">
+    {{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>{% endfor %}{% endif %}
+
+  <!-- CLINICAL PAPER SHEET -->
+  <div class="clinical-paper">
+    
+    <!-- Paper Header: Hospital & Case Meta -->
+    <div class="paper-header">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <i class="bi bi-hospital fs-4"></i>
+            <h4 class="mb-0 fw-bold">PatientCare MRCMS</h4>
+          </div>
+          <small class="opacity-75">Clinical Case Taking & Consultation Record</small>
+        </div>
+        <div class="text-end">
+          <div class="fs-5 fw-bold font-monospace">Case #{{ case.case_number }}</div>
+          <div>Date: <strong>{{ case.case_date }}</strong></div>
+          <div class="mt-1">
+            {% if case.status == 'Completed' %}
+            <span class="badge bg-success text-white"><i class="bi bi-check-circle me-1"></i>Completed Consultation</span>
+            {% else %}
+            <span class="badge bg-warning text-dark"><i class="bi bi-pencil me-1"></i>Draft Record</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Paper Body: 9 Sections -->
+    <div class="paper-body">
+
+      <!-- SECTION 1: Patient Information -->
+      <div class="section-box">
+        <div class="sec-head">
+          <span class="sec-badge">Section 1</span>
+          <h5 class="sec-title"><i class="bi bi-person-vcard text-primary me-2"></i>Patient Information</h5>
+        </div>
+        <div class="row g-3 p-3 bg-light rounded-3">
+          <div class="col-sm-3">
+            <div class="info-label">Patient Name</div>
+            <div class="info-val">{{ patient.full_name }}</div>
+          </div>
+          <div class="col-sm-2">
+            <div class="info-label">Patient ID</div>
+            <div class="info-val font-monospace">{{ patient.patient_id|default:patient.user.username }}</div>
+          </div>
+          <div class="col-sm-2">
+            <div class="info-label">Age / Gender</div>
+            <div class="info-val">{{ patient.age }} yrs / {{ patient.get_gender_display }}</div>
+          </div>
+          <div class="col-sm-2">
+            <div class="info-label">Blood Group</div>
+            <div class="info-val text-danger fw-bold">{{ patient.blood_group }}</div>
+          </div>
+          <div class="col-sm-3">
+            <div class="info-label">Phone</div>
+            <div class="info-val">{{ patient.phone }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="info-label">Address</div>
+            <div class="info-val">{{ patient.address|default:"Not specified" }}{% if patient.city %}, {{ patient.city }}{% endif %}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="info-label">Attending Doctor</div>
+            <div class="info-val text-primary">Dr. {{ doctor.full_name }} &nbsp;•&nbsp; {{ doctor.specialization }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: Chief Complaints -->
+      <div class="section-box">
+        <div class="sec-head">
+          <span class="sec-badge">Section 2</span>
+          <h5 class="sec-title"><i class="bi bi-exclamation-circle text-warning me-2"></i>Chief Complaints</h5>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="info-label">Primary Complaint</div>
+            <div class="info-val text-dark fs-6">{{ cc.complaint|default:case.presenting_complaint }}</div>
+          </div>
+          <div class="col-md-3">
+            <div class="info-label">Duration</div>
+            <div class="info-val">{{ cc.duration|default:"Not specified" }}</div>
+          </div>
+          <div class="col-md-3">
+            <div class="info-label">Severity</div>
+            <div class="info-val"><span class="badge bg-secondary">{{ cc.severity|default:"Moderate" }}</span></div>
+          </div>
+          {% if cc.location %}
+          <div class="col-md-4">
+            <div class="info-label">Location / Site</div>
+            <div class="info-val">{{ cc.location }}</div>
+          </div>
+          {% endif %}
+          {% if cc.frequency %}
+          <div class="col-md-4">
+            <div class="info-label">Frequency</div>
+            <div class="info-val">{{ cc.frequency }}</div>
+          </div>
+          {% endif %}
+          {% if cc.onset %}
+          <div class="col-md-4">
+            <div class="info-label">Onset</div>
+            <div class="info-val">{{ cc.onset }}</div>
+          </div>
+          {% endif %}
+          {% if cc.associated_symptoms %}
+          <div class="col-12">
+            <div class="info-label">Associated Symptoms</div>
+            <div class="info-val">{{ cc.associated_symptoms }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- SECTION 3: History of Present Illness (HPI) -->
+      <div class="section-box">
+        <div class="sec-head">
+          <span class="sec-badge">Section 3</span>
+          <h5 class="sec-title"><i class="bi bi-clock-history text-info me-2"></i>History of Present Illness (HPI)</h5>
+        </div>
+        <p class="mb-0 text-dark" style="white-space:pre-wrap;">{{ case.history_of_present_illness|default:"No detailed HPI documented." }}</p>
+      </div>
+
+      <!-- SECTION 4: Past Medical History -->
+      <div class="section-box">
+        <div class="sec-head">
+          <span class="sec-badge">Section 4</span>
+          <h5 class="sec-title"><i class="bi bi-file-medical text-primary me-2"></i>Past Medical & Surgical History</h5>
+        </div>
+        <p class="mb-0 text-dark" style="white-space:pre-wrap;">{{ case.past_medical_history_notes|default:"No significant prior medical or surgical history reported." }}</p>
+      </div>
+
+      <!-- SECTION 5: Family History -->
+      <div class="section-box">
+        <div class="sec-head">
+          <span class="sec-badge">Section 5</span>
+          <h5 class="sec-title"><i class="bi bi-diagram-3 text-secondary me-2"></i>Family History</h5>
+        </div>
+        <p class="mb-0 text-dark" style="white-space:pre-wrap;">{{ case.family_history_notes|default:"No hereditary or familial conditions noted." }}</p>
+      </div>
+
+      <!-- SECTION 6: Personal History -->
+      <div class="section-box">
+        <div class="sec-head">
+          <span class="sec-badge">Section 6</span>
+          <h5 class="sec-title"><i class="bi bi-person-heart text-success me-2"></i>Personal & Lifestyle History</h5>
+        </div>
+        <p class="mb-0 text-dark" style="white-space:pre-wrap;">{{ case.personal_history_notes|default:"Diet, appetite, sleep, and lifestyle habits within normal limits." }}</p>
+      </div>
+
+      <!-- SECTION 7: Medication & Allergy History -->
+      <div class="section-box">
+        <div class="sec-head">
+          <span class="sec-badge">Section 7</span>
+          <h5 class="sec-title"><i class="bi bi-capsule-pill text-danger me-2"></i>Medication & Allergy History</h5>
+        </div>
+        <p class="mb-0 text-dark" style="white-space:pre-wrap;">{{ case.medication_allergy_notes|default:"No ongoing medications or adverse drug reactions reported." }}</p>
+      </div>
+
+      <!-- SECTION 8: Physical Examination & Vitals -->
+      <div class="section-box">
+        <div class="sec-head">
+          <span class="sec-badge">Section 8</span>
+          <h5 class="sec-title"><i class="bi bi-heart-pulse-fill text-danger me-2"></i>Physical Examination & Vitals</h5>
+        </div>
+        
+        <div class="vitals-grid">
+          <div class="vital-tile">
+            <div class="v-num">
+              {% if vitals.blood_pressure_systolic %}{{ vitals.blood_pressure_systolic }}/{{ vitals.blood_pressure_diastolic }}{% else %}—{% endif %}
+            </div>
+            <div class="v-unit">mmHg</div>
+            <div class="v-title">Blood Pressure</div>
+          </div>
+          <div class="vital-tile">
+            <div class="v-num">{{ vitals.pulse_rate|default:"—" }}</div>
+            <div class="v-unit">bpm</div>
+            <div class="v-title">Pulse Rate</div>
+          </div>
+          <div class="vital-tile">
+            <div class="v-num">{{ vitals.temperature|default:"—" }}</div>
+            <div class="v-unit">°C</div>
+            <div class="v-title">Temperature</div>
+          </div>
+          <div class="vital-tile">
+            <div class="v-num">{{ vitals.respiratory_rate|default:"—" }}</div>
+            <div class="v-unit">/min</div>
+            <div class="v-title">Resp. Rate</div>
+          </div>
+          <div class="vital-tile">
+            <div class="v-num">{{ vitals.oxygen_saturation|default:"—" }}</div>
+            <div class="v-unit">%</div>
+            <div class="v-title">SpO2</div>
+          </div>
+          <div class="vital-tile">
+            <div class="v-num">{{ vitals.height|default:"—" }}</div>
+            <div class="v-unit">cm</div>
+            <div class="v-title">Height</div>
+          </div>
+          <div class="vital-tile">
+            <div class="v-num">{{ vitals.weight|default:"—" }}</div>
+            <div class="v-unit">kg</div>
+            <div class="v-title">Weight</div>
+          </div>
+          <div class="vital-tile">
+            <div class="v-num text-success">{{ vitals.bmi|default:"—" }}</div>
+            <div class="v-unit">kg/m²</div>
+            <div class="v-title">BMI</div>
+          </div>
+        </div>
+
+        {% if case.examination_findings %}
+        <div class="mt-3 p-3 bg-light rounded-3">
+          <div class="info-label mb-1">General & Systemic Findings</div>
+          <div class="text-dark" style="white-space:pre-wrap;">{{ case.examination_findings }}</div>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- SECTION 9: Doctor's Assessment & Prescription -->
+      <div class="section-box">
+        <div class="sec-head">
+          <span class="sec-badge">Section 9</span>
+          <h5 class="sec-title"><i class="bi bi-prescription text-primary me-2"></i>Doctor's Assessment & Prescription</h5>
+        </div>
+
+        <div class="p-3 border rounded-3 mb-3 bg-light">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <div class="info-label">Diagnosis</div>
+              <div class="info-val fs-6 text-primary">{{ diagnosis.diagnosis_text|default:"Clinical observation under investigation" }}</div>
+            </div>
+            <div class="col-md-4">
+              <div class="info-label">Diagnosis Classification</div>
+              <span class="badge bg-primary">{{ diagnosis.diagnosis_type|default:"Primary" }}</span>
+            </div>
+            {% if case.treatment_plan %}
+            <div class="col-12">
+              <div class="info-label">Treatment & Management Plan</div>
+              <div class="text-dark">{{ case.treatment_plan }}</div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Prescribed Medicines -->
+        {% if prescription and prescription.items.exists %}
+        <div class="mb-3">
+          <div class="info-label">Prescription (Rx)</div>
+          <table class="rx-table border">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Medicine Name & Dosage</th>
+                <th>Instructions / Schedule</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for it in prescription.items.all %}
+              <tr>
+                <td>{{ forloop.counter }}</td>
+                <td><strong class="text-primary">{{ it.medicine_name }}</strong></td>
+                <td>{{ it.dosage }} &nbsp;•&nbsp; {{ it.instructions|default:"As directed" }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+
+        {% if prescription.general_instructions %}
+        <div class="p-2 bg-light border-start border-4 border-info rounded mb-2">
+          <strong>Patient Advice:</strong> {{ prescription.general_instructions }}
+        </div>
+        {% endif %}
+
+        {% if case.follow_up_date %}
+        <div class="mt-2 text-muted small">
+          <i class="bi bi-calendar-event me-1 text-primary"></i>Next Follow-Up Scheduled on: <strong>{{ case.follow_up_date }}</strong>
+        </div>
+        {% endif %}
+
+        {% if case.case_notes %}
+        <div class="mt-3 p-2 bg-warning-subtle rounded small text-dark border">
+          <strong>Doctor Confidential Notes:</strong> {{ case.case_notes }}
+        </div>
+        {% endif %}
+
+      </div>
+
+    </div>
+  </div>
+
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

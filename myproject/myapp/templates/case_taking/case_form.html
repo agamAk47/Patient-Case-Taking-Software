@@ -1,0 +1,444 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="{{ request.COOKIES.user_theme|default:'light' }}">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{{ action }} Case Taking | PatientCare</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}"/>
+  <style>
+    :root{--sidebar-width:250px;--topbar-height:62px;}
+    body{font-family:'Poppins',sans-serif;background:#F0F4F8;overflow-x:hidden;}
+    .pc-sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-width);background:linear-gradient(180deg,#1565C0 0%,#0D47A1 100%);z-index:1050;display:flex;flex-direction:column;}
+    .sb-brand{display:flex;align-items:center;gap:10px;padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.12);}
+    .sb-brand .ico{width:38px;height:38px;background:rgba(255,255,255,.18);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.2rem;}
+    .sb-brand h6{color:#fff;font-weight:700;font-size:.9rem;margin:0;}
+    .sb-brand small{color:rgba(255,255,255,.55);font-size:.68rem;}
+    .sb-nav{flex:1;overflow-y:auto;padding:12px 0;}
+    .sb-label{color:rgba(255,255,255,.4);font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:10px 20px 3px;}
+    .sb-link{display:flex;align-items:center;gap:10px;padding:9px 20px;color:rgba(255,255,255,.75);text-decoration:none;font-size:.82rem;font-weight:500;transition:all .2s;}
+    .sb-link i{width:18px;text-align:center;}
+    .sb-link:hover{color:#fff;background:rgba(255,255,255,.1);}
+    .sb-link.active{color:#fff;background:rgba(255,255,255,.18);border-left:3px solid #69f0ae;}
+    .sb-foot{padding:14px 20px;border-top:1px solid rgba(255,255,255,.12);}
+    .pc-topbar{position:fixed;top:0;left:var(--sidebar-width);right:0;height:var(--topbar-height);background:#fff;border-bottom:1px solid #E3EAF4;display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:1040;}
+    .pc-main{margin-left:var(--sidebar-width);padding-top:var(--topbar-height);min-height:100vh;}
+    .pc-content{padding:24px;}
+
+    /* Case Section Cards */
+    .case-card{background:#fff;border-radius:16px;box-shadow:0 2px 14px rgba(21,101,192,.06);border:1px solid #EEF2F7;overflow:hidden;margin-bottom:24px;}
+    .case-card-header{padding:16px 24px;background:#F8FAFC;border-bottom:1px solid #EEF2F7;display:flex;align-items:center;gap:12px;}
+    .section-num{width:32px;height:32px;border-radius:10px;background:#1565C0;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;}
+    .case-card-header h6{margin:0;font-weight:700;font-size:.95rem;color:#0D1B2A;}
+    .case-card-header span{font-size:.78rem;color:#78909C;}
+    .case-card-body{padding:24px;}
+
+    .form-label{font-size:.8rem;font-weight:600;color:#37474F;margin-bottom:4px;}
+    .form-control,.form-select{border-radius:10px;border:1.5px solid #E3EAF4;font-size:.86rem;padding:9px 13px;transition:all .2s;}
+    .form-control:focus,.form-select:focus{border-color:#1565C0;box-shadow:0 0 0 3px rgba(21,101,192,.1);}
+    
+    .bmi-badge{display:inline-block;padding:6px 14px;border-radius:12px;font-weight:700;font-size:.85rem;background:#E3F2FD;color:#1565C0;}
+
+    .btn-submit-case{background:linear-gradient(135deg,#1565C0,#1976D2);color:#fff;border:none;border-radius:11px;padding:14px 34px;font-size:.95rem;font-weight:700;box-shadow:0 4px 14px rgba(21,101,192,.3);}
+    .btn-submit-case:hover{color:#fff;transform:translateY(-1px);box-shadow:0 8px 22px rgba(21,101,192,.4);}
+
+    .sb-toggle{display:none;border:none;background:none;font-size:1.3rem;color:#1565C0;margin-right:10px;cursor:pointer;}
+    @media(max-width:991px){.pc-sidebar{transform:translateX(-100%);}.pc-sidebar.show{transform:translateX(0);}.pc-main{margin-left:0;}.pc-topbar{left:0;}.sb-toggle{display:block;}}
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="pc-sidebar" id="pcSb">
+  <div class="sb-brand">
+    <div class="ico"><i class="bi bi-hospital-fill"></i></div>
+    <div><h6>PatientCare</h6><small>MRCMS</small></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-label">Main</div>
+    <a href="{% url 'myapp:doctor_portal' %}" class="sb-link"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+    <div class="sb-label">Patients</div>
+    <a href="{% url 'myapp:patient_list' %}" class="sb-link"><i class="bi bi-people-fill"></i> All Patients</a>
+    <div class="sb-label">Clinical</div>
+    <a href="{% url 'myapp:case_list' %}" class="sb-link"><i class="bi bi-clipboard2-pulse-fill"></i> Case Taking</a>
+    <a href="{% url 'myapp:case_create' %}" class="sb-link active"><i class="bi bi-plus-circle-fill"></i> New Case</a>
+    <div class="sb-label">Schedule</div>
+    <a href="{% url 'myapp:doctor_appointments' %}" class="sb-link"><i class="bi bi-calendar2-check-fill"></i> Appointments</a>
+  </nav>
+  <div class="sb-foot"><a href="{% url 'myapp:logout' %}" class="sb-link" style="padding:9px 12px;border-radius:8px;background:rgba(255,255,255,.08);"><i class="bi bi-box-arrow-left"></i> Logout</a></div>
+</aside>
+
+<!-- TOPBAR -->
+<div class="pc-topbar">
+  <div class="d-flex align-items-center">
+    <button class="sb-toggle" onclick="document.getElementById('pcSb').classList.toggle('show')"><i class="bi bi-list"></i></button>
+    <div>
+      <div style="font-weight:700;font-size:.95rem;color:#1565C0;">
+        <i class="bi bi-clipboard2-pulse-fill me-2"></i>{{ action }} Patient Case Taking
+      </div>
+      <div style="font-size:.72rem;color:#90A4AE;">Clinical / Case Taking System</div>
+    </div>
+  </div>
+  <a href="{% url 'myapp:case_list' %}" class="btn btn-sm btn-outline-secondary" style="border-radius:9px;">
+    <i class="bi bi-arrow-left me-1"></i>Back to Cases
+  </a>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="pc-main"><div class="pc-content">
+
+  {% if messages %}{% for msg in messages %}
+  <div class="alert alert-{{ msg.tags }} alert-dismissible fade show mb-3" role="alert" style="border-radius:12px;font-size:.85rem;">
+    {{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>{% endfor %}{% endif %}
+
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h4 class="fw-bold mb-1"><i class="bi bi-file-earmark-medical-fill me-2 text-primary"></i>{{ action }} Clinical Consultation Case</h4>
+      <p class="text-muted small mb-0">Record complete history, physical exam, vitals, diagnosis, and prescription.</p>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+      <span class="badge bg-light text-dark border p-2"><i class="bi bi-person-badge me-1"></i>Doctor: Dr. {{ doctor.full_name|default:request.user.username }}</span>
+    </div>
+  </div>
+
+  <form method="POST" novalidate id="caseTakingForm">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger" style="border-radius:12px;">
+      {% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- ── 1. PATIENT INFORMATION & META ── -->
+    <div class="case-card">
+      <div class="case-card-header">
+        <div class="section-num">1</div>
+        <div>
+          <h6>Patient Information & Consultation Meta</h6>
+          <span>Select patient, consultation date, and case status</span>
+        </div>
+      </div>
+      <div class="case-card-body">
+        <div class="row g-3">
+          <div class="col-md-5">
+            <label class="form-label">Select Patient <span class="text-danger">*</span></label>
+            {{ form.patient }}
+            {% if form.patient.errors %}<div class="text-danger small mt-1">{{ form.patient.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Consultation Date <span class="text-danger">*</span></label>
+            {{ form.case_date }}
+            {% if form.case_date.errors %}<div class="text-danger small mt-1">{{ form.case_date.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Save Status <span class="text-danger">*</span></label>
+            {{ form.status }}
+          </div>
+        </div>
+
+        <!-- Selected Patient Info Card -->
+        {% if selected_patient %}
+        <div class="mt-3 p-3 bg-light rounded-3 border d-flex gap-4 flex-wrap align-items-center">
+          <div><strong class="text-primary font-monospace">{{ selected_patient.patient_id|default:selected_patient.user.username }}</strong></div>
+          <div>Name: <strong>{{ selected_patient.full_name }}</strong></div>
+          <div>Age/Gender: <strong>{{ selected_patient.age }}y / {{ selected_patient.get_gender_display }}</strong></div>
+          <div>Blood Group: <span class="badge bg-success">{{ selected_patient.blood_group }}</span></div>
+          <div>Phone: <strong>{{ selected_patient.phone }}</strong></div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- ── 2. CHIEF COMPLAINTS ── -->
+    <div class="case-card">
+      <div class="case-card-header">
+        <div class="section-num">2</div>
+        <div>
+          <h6>Chief Complaints</h6>
+          <span>Primary complaint, location, duration, severity, and onset</span>
+        </div>
+      </div>
+      <div class="case-card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Primary Complaint <span class="text-danger">*</span></label>
+            {{ form.complaint }}
+            {% if form.complaint.errors %}<div class="text-danger small mt-1">{{ form.complaint.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Location / Anatomical Site</label>
+            {{ form.location }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Duration <span class="text-danger">*</span></label>
+            {{ form.duration }}
+            {% if form.duration.errors %}<div class="text-danger small mt-1">{{ form.duration.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Severity <span class="text-danger">*</span></label>
+            {{ form.severity }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Frequency</label>
+            {{ form.frequency }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Onset</label>
+            {{ form.onset }}
+          </div>
+          <div class="col-12">
+            <label class="form-label">Associated Symptoms</label>
+            {{ form.associated_symptoms }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 3. HISTORY OF PRESENT ILLNESS ── -->
+    <div class="case-card">
+      <div class="case-card-header">
+        <div class="section-num">3</div>
+        <div>
+          <h6>History of Present Illness (HPI)</h6>
+          <span>Detailed chronological narrative of the presenting illness</span>
+        </div>
+      </div>
+      <div class="case-card-body">
+        <div class="row">
+          <div class="col-12">
+            <label class="form-label">Progression, Aggravating & Relieving Factors, Previous Episodes</label>
+            {{ form.history_of_present_illness }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 4. PAST MEDICAL HISTORY ── -->
+    <div class="case-card">
+      <div class="case-card-header">
+        <div class="section-num">4</div>
+        <div>
+          <h6>Past Medical & Surgical History</h6>
+          <span>Previous illnesses, surgeries, hospitalizations, treatments</span>
+        </div>
+      </div>
+      <div class="case-card-body">
+        <div class="row">
+          <div class="col-12">
+            <label class="form-label">Medical History Notes</label>
+            {{ form.past_medical_history_notes }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 5. FAMILY HISTORY ── -->
+    <div class="case-card">
+      <div class="case-card-header">
+        <div class="section-num">5</div>
+        <div>
+          <h6>Family History</h6>
+          <span>Diabetes, hypertension, heart disease, malignancy, hereditary conditions</span>
+        </div>
+      </div>
+      <div class="case-card-body">
+        <div class="row">
+          <div class="col-12">
+            <label class="form-label">Hereditary & Familial Conditions</label>
+            {{ form.family_history_notes }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 6. PERSONAL HISTORY ── -->
+    <div class="case-card">
+      <div class="case-card-header">
+        <div class="section-num">6</div>
+        <div>
+          <h6>Personal & Lifestyle History</h6>
+          <span>Diet, appetite, sleep, water intake, exercise, smoking, alcohol, habits</span>
+        </div>
+      </div>
+      <div class="case-card-body">
+        <div class="row">
+          <div class="col-12">
+            <label class="form-label">Lifestyle Details</label>
+            {{ form.personal_history_notes }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 7. MEDICATION & ALLERGY HISTORY ── -->
+    <div class="case-card">
+      <div class="case-card-header">
+        <div class="section-num">7</div>
+        <div>
+          <h6>Medication & Allergy History</h6>
+          <span>Current medications, past adverse drug reactions, allergies</span>
+        </div>
+      </div>
+      <div class="case-card-body">
+        <div class="row">
+          <div class="col-12">
+            <label class="form-label">Medications & Allergies</label>
+            {{ form.medication_allergy_notes }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 8. PHYSICAL EXAMINATION & VITALS ── -->
+    <div class="case-card">
+      <div class="case-card-header">
+        <div class="section-num">8</div>
+        <div>
+          <h6>Physical Examination & Vitals</h6>
+          <span>Blood pressure, pulse, temperature, respiration, height, weight, BMI, findings</span>
+        </div>
+      </div>
+      <div class="case-card-body">
+        <div class="row g-3">
+          <div class="col-6 col-md-3">
+            <label class="form-label">BP Systolic (mmHg)</label>
+            {{ form.blood_pressure_systolic }}
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label">BP Diastolic (mmHg)</label>
+            {{ form.blood_pressure_diastolic }}
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label">Pulse Rate (bpm)</label>
+            {{ form.pulse_rate }}
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label">Temperature (°C)</label>
+            {{ form.temperature }}
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label">Resp Rate (/min)</label>
+            {{ form.respiratory_rate }}
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label">SpO2 (%)</label>
+            {{ form.oxygen_saturation }}
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label">Height (cm)</label>
+            {{ form.height }}
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label">Weight (kg)</label>
+            {{ form.weight }}
+          </div>
+          <div class="col-12">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="text-muted small">Calculated BMI:</span>
+              <span id="bmiDisplay" class="bmi-badge">—</span>
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="form-label">General & Systemic Physical Examination Findings</label>
+            {{ form.examination_findings }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 9. DOCTOR'S ASSESSMENT & PRESCRIPTION ── -->
+    <div class="case-card">
+      <div class="case-card-header">
+        <div class="section-num">9</div>
+        <div>
+          <h6>Doctor's Assessment, Diagnosis & Prescription</h6>
+          <span>Diagnostic conclusions, treatment plan, medicines, and follow-up</span>
+        </div>
+      </div>
+      <div class="case-card-body">
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label">Primary Diagnosis <span class="text-danger">*</span></label>
+            {{ form.diagnosis_text }}
+            {% if form.diagnosis_text.errors %}<div class="text-danger small mt-1">{{ form.diagnosis_text.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Diagnosis Type</label>
+            {{ form.diagnosis_type }}
+          </div>
+          <div class="col-12">
+            <label class="form-label">Treatment Plan / Investigations Ordered</label>
+            {{ form.treatment_plan }}
+          </div>
+          <div class="col-12">
+            <label class="form-label">Prescription / Medicines (One line per medicine)</label>
+            {{ form.prescription_medicines }}
+          </div>
+          <div class="col-md-8">
+            <label class="form-label">General Instructions for Patient</label>
+            {{ form.general_instructions }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Follow-Up Date</label>
+            {{ form.follow_up_date }}
+          </div>
+          <div class="col-12">
+            <label class="form-label">Confidential Doctor Notes (Internal)</label>
+            {{ form.case_notes }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBMIT ACTIONS -->
+    <div class="d-flex gap-3 mt-4 mb-5">
+      <button type="submit" class="btn-submit-case" id="submitBtn">
+        <i class="bi bi-check2-circle me-2"></i>Save Consultation Case
+      </button>
+      <a href="{% url 'myapp:case_list' %}" class="btn btn-outline-secondary px-4 py-2" style="border-radius:11px;font-weight:600;">
+        Cancel
+      </a>
+    </div>
+
+  </form>
+
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Dynamic BMI Calculator
+function calculateBMI() {
+  const h = parseFloat(document.getElementById('heightInput').value);
+  const w = parseFloat(document.getElementById('weightInput').value);
+  const display = document.getElementById('bmiDisplay');
+  if (h > 0 && w > 0) {
+    const hm = h / 100.0;
+    const bmi = (w / (hm * hm)).toFixed(1);
+    let category = '';
+    if (bmi < 18.5) category = ' (Underweight)';
+    else if (bmi < 25) category = ' (Normal weight)';
+    else if (bmi < 30) category = ' (Overweight)';
+    else category = ' (Obese)';
+    display.innerText = bmi + category;
+  } else {
+    display.innerText = '—';
+  }
+}
+document.getElementById('heightInput')?.addEventListener('input', calculateBMI);
+document.getElementById('weightInput')?.addEventListener('input', calculateBMI);
+calculateBMI();
+
+// Submit button spinner
+document.getElementById('caseTakingForm').addEventListener('submit', function() {
+  const btn = document.getElementById('submitBtn');
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving Case...';
+  btn.disabled = true;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="{{ request.COOKIES.user_theme|default:'light' }}">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Profile | PatientCare</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}"/>
+  <style>
+    :root{--sidebar-width:260px;--topbar-height:65px;}
+    body{font-family:'Poppins',sans-serif;background:#F0F4F8;overflow-x:hidden;}
+    .pc-sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-width);background:linear-gradient(180deg,#00897B 0%,#00695C 60%,#004D40 100%);z-index:1050;display:flex;flex-direction:column;box-shadow:4px 0 24px rgba(0,105,92,.35);}
+    .pc-sidebar-brand{display:flex;align-items:center;gap:12px;padding:20px 24px;border-bottom:1px solid rgba(255,255,255,.12);}
+    .brand-icon{width:42px;height:42px;background:rgba(255,255,255,.18);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#fff;}
+    .pc-sidebar-brand h6{color:#fff;font-weight:700;font-size:.95rem;margin:0;}
+    .pc-sidebar-brand small{color:rgba(255,255,255,.65);font-size:.72rem;}
+    .pc-nav{flex:1;overflow-y:auto;padding:16px 0;}
+    .pc-nav-label{color:rgba(255,255,255,.45);font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;padding:12px 24px 4px;margin-top:8px;}
+    .pc-nav-link{display:flex;align-items:center;gap:12px;padding:10px 24px;color:rgba(255,255,255,.75);text-decoration:none;font-size:.85rem;font-weight:500;transition:all .2s;}
+    .pc-nav-link i{font-size:1rem;width:20px;text-align:center;}
+    .pc-nav-link:hover{color:#fff;background:rgba(255,255,255,.1);}
+    .pc-nav-link.active{color:#fff;background:rgba(255,255,255,.18);border-left:3px solid #69f0ae;}
+    
+    .pc-topbar{position:fixed;top:0;left:var(--sidebar-width);right:0;height:var(--topbar-height);background:#fff;border-bottom:1px solid #E3EAF4;display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:1040;}
+    .pc-main{margin-left:var(--sidebar-width);padding-top:var(--topbar-height);min-height:100vh;}
+    .pc-content{padding:28px;}
+    
+    .profile-hero{background:linear-gradient(135deg,#00897B,#00695C);border-radius:16px;color:#fff;padding:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;box-shadow:0 4px 20px rgba(0,137,123,.25);margin-bottom:24px;}
+    .hero-avatar{width:70px;height:70px;border-radius:18px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;color:#fff;}
+    .tag-badge{background:rgba(255,255,255,.2);color:#fff;padding:4px 12px;border-radius:20px;font-size:.75rem;font-weight:600;}
+    
+    .info-card{background:#fff;border-radius:16px;box-shadow:0 2px 16px rgba(0,137,123,.08);border:1px solid #EEF2F7;overflow:hidden;margin-bottom:20px;}
+    .info-card-header{padding:16px 20px;border-bottom:1px solid #F5F7FA;display:flex;align-items:center;justify-content:space-between;}
+    .info-card-header h6{margin:0;font-weight:700;color:#0D1B2A;font-size:.92rem;}
+    .info-card-body{padding:20px;}
+    
+    .data-label{font-size:.72rem;color:#78909C;text-transform:uppercase;font-weight:700;margin-bottom:3px;letter-spacing:.5px;}
+    .data-value{font-size:.88rem;color:#263238;font-weight:600;}
+    
+    .sidebar-toggle{display:none;border:none;background:none;font-size:1.4rem;color:#00897B;margin-right:12px;cursor:pointer;}
+    @media(max-width:991px){.pc-sidebar{transform:translateX(-100%);}.pc-sidebar.show{transform:translateX(0);}.pc-main{margin-left:0;}.pc-topbar{left:0;}.sidebar-toggle{display:block;}}
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="pc-sidebar" id="pcSidebar">
+  <div class="pc-sidebar-brand">
+    <div class="brand-icon"><i class="bi bi-hospital-fill"></i></div>
+    <div>
+      <h6>PatientCare</h6>
+      <small>MRCMS · Patient</small>
+    </div>
+  </div>
+  <nav class="pc-nav">
+    <div class="pc-nav-label">Main</div>
+    <a href="{% url 'myapp:patient_portal' %}" class="pc-nav-link">
+      <i class="bi bi-grid-1x2-fill"></i> My Dashboard
+    </a>
+    <div class="pc-nav-label">Account</div>
+    <a href="{% url 'myapp:my_profile' %}" class="pc-nav-link active">
+      <i class="bi bi-person-fill"></i> My Profile
+    </a>
+    <a href="{% url 'myapp:my_profile_edit' %}" class="pc-nav-link">
+      <i class="bi bi-pencil-square"></i> Edit Profile
+    </a>
+  </nav>
+  <div style="padding:16px 24px;border-top:1px solid rgba(255,255,255,.12);">
+    <a href="{% url 'myapp:logout' %}" class="pc-nav-link" style="padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.08);">
+      <i class="bi bi-box-arrow-left"></i> Logout
+    </a>
+  </div>
+</aside>
+
+<!-- TOPBAR -->
+<div class="pc-topbar">
+  <div class="d-flex align-items-center">
+    <button class="sidebar-toggle" onclick="document.getElementById('pcSidebar').classList.toggle('show')"><i class="bi bi-list"></i></button>
+    <div>
+      <h5 class="mb-0" style="color:#00897B;font-weight:700;"><i class="bi bi-person-circle me-2"></i>My Profile</h5>
+      <small class="text-muted">Personal & Medical Information</small>
+    </div>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <a href="{% url 'myapp:my_profile_edit' %}" class="btn btn-sm btn-primary" style="background:#00897B;border-color:#00897B;border-radius:8px;">
+      <i class="bi bi-pencil-fill me-1"></i> Edit Details
+    </a>
+    <a href="{% url 'myapp:patient_portal' %}" class="btn btn-sm btn-outline-secondary" style="border-radius:8px;">
+      <i class="bi bi-speedometer2 me-1"></i> Dashboard
+    </a>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="pc-main"><div class="pc-content">
+
+  {% if messages %}{% for msg in messages %}
+  <div class="alert alert-{{ msg.tags }} alert-dismissible fade show mb-3" role="alert" style="border-radius:12px;">
+    {{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>{% endfor %}{% endif %}
+
+  <!-- PROFILE STRIP -->
+  <div class="profile-hero">
+    <div class="d-flex align-items-center gap-3">
+      <div class="hero-avatar">{{ patient.full_name|slice:":2"|upper }}</div>
+      <div>
+        <h4 class="mb-1 fw-bold">{{ patient.full_name }}</h4>
+        <div style="font-size:.85rem;opacity:.9;">
+          <span>Username: {{ patient.user.username }}</span> &nbsp;•&nbsp; 
+          <span>Age: {{ patient.age }} yrs</span> &nbsp;•&nbsp; 
+          <span>Gender: {{ patient.get_gender_display }}</span>
+        </div>
+        <div class="d-flex gap-2 mt-2 flex-wrap">
+          <span class="tag-badge"><i class="bi bi-droplet-fill me-1"></i>{{ patient.blood_group }}</span>
+          <span class="tag-badge"><i class="bi bi-telephone-fill me-1"></i>{{ patient.phone }}</span>
+          {% if patient.email %}<span class="tag-badge"><i class="bi bi-envelope-fill me-1"></i>{{ patient.email }}</span>{% endif %}
+        </div>
+      </div>
+    </div>
+    <a href="{% url 'myapp:my_profile_edit' %}" class="btn btn-light btn-sm fw-bold px-3 py-2" style="border-radius:10px;">
+      <i class="bi bi-pencil me-1 text-success"></i> Edit Contact Info
+    </a>
+  </div>
+
+  <div class="row g-4">
+    <!-- LEFT: Personal Details -->
+    <div class="col-lg-7">
+      <div class="info-card">
+        <div class="info-card-header">
+          <h6><i class="bi bi-person-badge me-2" style="color:#00897B;"></i>Personal Profile</h6>
+        </div>
+        <div class="info-card-body">
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <div class="data-label">Date of Birth</div>
+              <div class="data-value">{{ patient.date_of_birth|default:"Not specified" }}</div>
+            </div>
+            <div class="col-sm-6">
+              <div class="data-label">Blood Group</div>
+              <div class="data-value text-danger font-monospace">{{ patient.blood_group }}</div>
+            </div>
+            <div class="col-sm-6">
+              <div class="data-label">Occupation</div>
+              <div class="data-value">{{ patient.occupation|default:"Not specified" }}</div>
+            </div>
+            <div class="col-sm-6">
+              <div class="data-label">Marital Status</div>
+              <div class="data-value">{{ patient.marital_status|default:"Not specified" }}</div>
+            </div>
+            <div class="col-sm-6">
+              <div class="data-label">Primary Phone</div>
+              <div class="data-value">{{ patient.phone }}</div>
+            </div>
+            <div class="col-sm-6">
+              <div class="data-label">Alternate Phone</div>
+              <div class="data-value">{{ patient.alternate_phone|default:"—" }}</div>
+            </div>
+            <div class="col-12">
+              <div class="data-label">Address</div>
+              <div class="data-value">
+                {{ patient.address|default:"" }}
+                {% if patient.city %}, {{ patient.city }}{% endif %}
+                {% if patient.state %}, {{ patient.state }}{% endif %}
+                {% if patient.pin_code %} - {{ patient.pin_code }}{% endif %}
+                {% if not patient.address and not patient.city %}Not specified{% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Emergency Contact -->
+      <div class="info-card">
+        <div class="info-card-header">
+          <h6><i class="bi bi-shield-exclamation me-2 text-danger"></i>Emergency Contact Details</h6>
+        </div>
+        <div class="info-card-body">
+          <div class="row g-3">
+            <div class="col-sm-4">
+              <div class="data-label">Contact Name</div>
+              <div class="data-value">{{ patient.emergency_contact_name|default:"Not provided" }}</div>
+            </div>
+            <div class="col-sm-4">
+              <div class="data-label">Relationship</div>
+              <div class="data-value">{{ patient.emergency_contact_relation|default:"Not provided" }}</div>
+            </div>
+            <div class="col-sm-4">
+              <div class="data-label">Phone</div>
+              <div class="data-value">{{ patient.emergency_contact_phone|default:"Not provided" }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- My Consultations -->
+      <div class="info-card">
+        <div class="info-card-header">
+          <h6><i class="bi bi-clipboard2-pulse me-2" style="color:#00897B;"></i>My Consultations ({{ cases.count }})</h6>
+        </div>
+        <div class="info-card-body">
+          {% if cases %}
+            {% for c in cases %}
+            <div class="p-3 border rounded mb-2 bg-light">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="badge bg-primary font-monospace">{{ c.case_number }}</span>
+                <small class="text-muted">{{ c.case_date }}</small>
+              </div>
+              <div class="small text-muted">Consulting Doctor: <strong>Dr. {{ c.doctor.full_name }}</strong></div>
+              <div class="mt-1"><strong>Complaint:</strong> {{ c.presenting_complaint }}</div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-muted small mb-0 text-center py-2">No consultation records on file.</p>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Medical Info -->
+    <div class="col-lg-5">
+      <!-- Known Allergies -->
+      <div class="info-card">
+        <div class="info-card-header">
+          <h6><i class="bi bi-exclamation-triangle-fill me-2 text-danger"></i>Recorded Allergies</h6>
+        </div>
+        <div class="info-card-body">
+          {% if allergies %}
+            {% for a in allergies %}
+            <div class="badge bg-danger-subtle text-danger border border-danger-subtle p-2 me-1 mb-1">
+              <i class="bi bi-slash-circle me-1"></i>{{ a.allergen }} ({{ a.severity }})
+            </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-muted small mb-0">No known allergies registered.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Chronic History -->
+      <div class="info-card">
+        <div class="info-card-header">
+          <h6><i class="bi bi-heart-pulse-fill me-2 text-info"></i>Medical History</h6>
+        </div>
+        <div class="info-card-body">
+          {% if medical_histories %}
+            {% for m in medical_histories %}
+            <div class="d-flex justify-content-between py-2 border-bottom">
+              <div>
+                <strong>{{ m.condition }}</strong>
+                <div class="small text-muted">Since: {{ m.since_when|default:"N/A" }}</div>
+              </div>
+              <span class="badge {% if m.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                {% if m.is_active %}Active{% else %}Resolved{% endif %}
+              </span>
+            </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-muted small mb-0">No medical history on file.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Ongoing Medications -->
+      <div class="info-card">
+        <div class="info-card-header">
+          <h6><i class="bi bi-capsule me-2 text-warning"></i>Ongoing Medications</h6>
+        </div>
+        <div class="info-card-body">
+          {% if medication_hist %}
+            {% for med in medication_hist %}
+            <div class="py-2 border-bottom">
+              <strong>{{ med.medication_name }}</strong>
+              <div class="small text-muted">{{ med.dosage }} &nbsp;•&nbsp; {{ med.frequency }}</div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-muted small mb-0">No active medications registered.</p>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

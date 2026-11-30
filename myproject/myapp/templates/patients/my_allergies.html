@@ -1,0 +1,198 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="{{ request.COOKIES.user_theme|default:'light' }}">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Manage Allergies | {{ patient.full_name }} | PatientCare</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}"/>
+  <style>
+    :root{--sidebar-width:260px;--topbar-height:65px;}
+    body{font-family:'Poppins',sans-serif;background:#F0F4F8;overflow-x:hidden;}
+    .pc-sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-width);background:linear-gradient(180deg,#00897B 0%,#00695C 60%,#004D40 100%);z-index:1050;display:flex;flex-direction:column;box-shadow:4px 0 24px rgba(0,105,92,.35);transition:transform .3s ease;}
+    .pc-sidebar-brand{display:flex;align-items:center;gap:12px;padding:20px 24px;border-bottom:1px solid rgba(255,255,255,.12);}
+    .brand-icon{width:42px;height:42px;background:rgba(255,255,255,.18);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#fff;}
+    .pc-sidebar-brand h6{color:#fff;font-weight:700;font-size:.95rem;margin:0;}
+    .pc-sidebar-brand small{color:rgba(255,255,255,.65);font-size:.72rem;}
+    .pc-nav{flex:1;overflow-y:auto;padding:16px 0;}
+    .pc-nav-label{color:rgba(255,255,255,.45);font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;padding:12px 24px 4px;margin-top:8px;}
+    .pc-nav-link{display:flex;align-items:center;gap:12px;padding:10px 24px;color:rgba(255,255,255,.75);text-decoration:none;font-size:.85rem;font-weight:500;transition:all .2s;margin:1px 0;}
+    .pc-nav-link i{font-size:1rem;width:20px;text-align:center;}
+    .pc-nav-link:hover{color:#fff;background:rgba(255,255,255,.1);}
+    .pc-nav-link.active{color:#fff;background:rgba(255,255,255,.18);border-left:3px solid #69f0ae;}
+    
+    .pc-topbar{position:fixed;top:0;left:var(--sidebar-width);right:0;height:var(--topbar-height);background:#fff;border-bottom:1px solid #E3EAF4;display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:1040;}
+    .pc-main{margin-left:var(--sidebar-width);padding-top:var(--topbar-height);min-height:100vh;}
+    .pc-content{padding:28px;}
+
+    .info-card{background:#fff;border-radius:16px;box-shadow:0 2px 14px rgba(0,137,123,.08);border:1px solid #EEF2F7;overflow:hidden;}
+    .info-card-header{padding:18px 24px;border-bottom:1px solid #F5F7FA;display:flex;align-items:center;justify-content:space-between;}
+    .form-control,.form-select{border-radius:10px;border:1.5px solid #E3EAF4;font-size:.86rem;padding:9px 13px;}
+    .form-control:focus,.form-select:focus{border-color:#00897B;box-shadow:0 0 0 3px rgba(0,137,123,.1);}
+
+    .sidebar-toggle{display:none;border:none;background:none;font-size:1.4rem;color:#00897B;margin-right:12px;cursor:pointer;}
+    @media(max-width:991px){.pc-sidebar{transform:translateX(-100%);}.pc-sidebar.show{transform:translateX(0);}.pc-main{margin-left:0;}.pc-topbar{left:0;}.sidebar-toggle{display:block;}}
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="pc-sidebar" id="pcSidebar">
+  <div class="pc-sidebar-brand">
+    <div class="brand-icon"><i class="bi bi-hospital-fill"></i></div>
+    <div><h6>PatientCare</h6><small>MRCMS v1.0</small></div>
+  </div>
+  <nav class="pc-nav">
+    <div class="pc-nav-label">Main</div>
+    <a href="{% url 'myapp:patient_portal' %}" class="pc-nav-link"><i class="bi bi-grid-1x2-fill"></i> My Dashboard</a>
+    <div class="pc-nav-label">My Health</div>
+    <a href="{% url 'myapp:patient_medical_history' %}" class="pc-nav-link"><i class="bi bi-clock-history"></i> Medical History</a>
+    <a href="{% url 'myapp:prescription_list' %}" class="pc-nav-link"><i class="bi bi-prescription2"></i> Prescriptions</a>
+    <a href="{% url 'myapp:patient_allergies' %}" class="pc-nav-link active"><i class="bi bi-exclamation-triangle-fill"></i> Allergies</a>
+    <div class="pc-nav-label">Schedule</div>
+    <a href="{% url 'myapp:book_appointment' %}" class="pc-nav-link"><i class="bi bi-calendar2-plus-fill"></i> Book Appointment</a>
+    <a href="{% url 'myapp:patient_appointments' %}" class="pc-nav-link"><i class="bi bi-calendar2-check-fill"></i> Appointments</a>
+    <div class="pc-nav-label">Account</div>
+    <a href="{% url 'myapp:my_profile' %}" class="pc-nav-link"><i class="bi bi-person-fill"></i> My Profile</a>
+  </nav>
+  <div style="padding:16px 24px;border-top:1px solid rgba(255,255,255,.12);">
+    <a href="{% url 'myapp:logout' %}" class="pc-nav-link" style="padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.08);">
+      <i class="bi bi-box-arrow-left"></i> Logout
+    </a>
+  </div>
+</aside>
+
+<!-- TOPBAR -->
+<div class="pc-topbar">
+  <div class="d-flex align-items-center">
+    <button class="sidebar-toggle" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+    <div>
+      <h5 class="mb-0 fw-bold" style="color:#00897B;"><i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>My Medical Allergies</h5>
+      <small class="text-muted">Record and manage allergic reactions, allergen types, and severity</small>
+    </div>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <a href="{% url 'myapp:patient_portal' %}" class="btn btn-sm btn-outline-secondary" style="border-radius:9px;">
+      <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+    </a>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="pc-main"><div class="pc-content">
+
+  {% if messages %}
+  {% for msg in messages %}
+  <div class="alert alert-{{ msg.tags }} alert-dismissible fade show mb-4" role="alert" style="border-radius:12px;">
+    {{ msg }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  <div class="row g-4">
+    <!-- List of Allergies -->
+    <div class="col-lg-7">
+      <div class="info-card">
+        <div class="info-card-header">
+          <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-shield-exclamation text-danger me-2"></i>Recorded Allergies ({{ allergies|length }})</h6>
+        </div>
+        <div class="p-3">
+          {% if allergies %}
+          <div class="list-group list-group-flush">
+            {% for a in allergies %}
+            <div class="list-group-item d-flex justify-content-between align-items-start py-3 bg-transparent border-bottom">
+              <div>
+                <div class="d-flex align-items-center gap-2">
+                  <h6 class="mb-0 fw-bold text-danger">{{ a.allergen }}</h6>
+                  <span class="badge bg-secondary-subtle text-secondary" style="font-size:0.7rem;">{{ a.allergen_type }}</span>
+                  <span class="badge {% if a.severity == 'Severe' %}bg-danger{% elif a.severity == 'Moderate' %}bg-warning text-dark{% else %}bg-info text-dark{% endif %}" style="font-size:0.7rem;">
+                    {{ a.severity }}
+                  </span>
+                </div>
+                {% if a.reaction %}
+                <div class="small text-muted mt-1"><i class="bi bi-activity me-1"></i>Reaction: {{ a.reaction }}</div>
+                {% endif %}
+                {% if a.notes %}
+                <div class="small text-secondary mt-1">{{ a.notes }}</div>
+                {% endif %}
+                <small class="text-muted" style="font-size:0.7rem;">Reported on {{ a.created_at|date:"d M Y" }}</small>
+              </div>
+              <form method="POST" action="{% url 'myapp:patient_allergy_delete' a.pk %}" onsubmit="return confirm('Are you sure you want to delete this allergy record?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2" title="Delete record">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="text-center py-5 text-muted">
+            <i class="bi bi-shield-check fs-1 text-success d-block mb-2"></i>
+            <p class="mb-1 fw-bold">No Allergies Recorded</p>
+            <small>If you have any food, drug, or environmental allergies, please add them using the form.</small>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Allergy Form -->
+    <div class="col-lg-5">
+      <div class="info-card">
+        <div class="info-card-header" style="background:#f0faf8;">
+          <h6 class="mb-0 fw-bold text-success"><i class="bi bi-plus-circle me-2"></i>Add New Allergy Alert</h6>
+        </div>
+        <div class="p-4">
+          <form method="POST">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Allergen (Substance) *</label>
+              {{ form.allergen }}
+              {% if form.allergen.errors %}<div class="text-danger small mt-1">{{ form.allergen.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Allergen Category *</label>
+              {{ form.allergen_type }}
+              {% if form.allergen_type.errors %}<div class="text-danger small mt-1">{{ form.allergen_type.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Known Symptoms / Reaction</label>
+              {{ form.reaction }}
+              {% if form.reaction.errors %}<div class="text-danger small mt-1">{{ form.reaction.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Severity Level *</label>
+              {{ form.severity }}
+              {% if form.severity.errors %}<div class="text-danger small mt-1">{{ form.severity.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Additional Notes</label>
+              {{ form.notes }}
+              {% if form.notes.errors %}<div class="text-danger small mt-1">{{ form.notes.errors.0 }}</div>{% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-success w-100 fw-bold py-2" style="border-radius:10px;">
+              <i class="bi bi-shield-plus me-1"></i>Save Allergy Alert
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function toggleSidebar(){document.getElementById('pcSidebar').classList.toggle('show');}
+</script>
+</body>
+</html>

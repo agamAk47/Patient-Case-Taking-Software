@@ -1,0 +1,26 @@
+databases:
+  - name: patientcare-db
+    databaseName: patientcare
+    user: patientcare_user
+    plan: free
+
+services:
+  - type: web
+    name: patientcare-mrcms
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt && cd myproject && python manage.py collectstatic --noinput && python manage.py migrate && python manage.py load_project_data"
+    startCommand: "cd myproject && gunicorn myproject.wsgi:application"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com,localhost,127.0.0.1"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: patientcare-db
+          property: connectionString

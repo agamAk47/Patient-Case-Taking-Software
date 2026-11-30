@@ -1,0 +1,208 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="{{ request.COOKIES.user_theme|default:'light' }}">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Book Doctor Appointment | PatientCare</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}"/>
+  <style>
+    :root{--sidebar-width:260px;--topbar-height:65px;}
+    body{font-family:'Poppins',sans-serif;background:#F0F4F8;overflow-x:hidden;}
+    .pc-sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-width);background:linear-gradient(180deg,#00897B 0%,#00695C 60%,#004D40 100%);z-index:1050;display:flex;flex-direction:column;box-shadow:4px 0 24px rgba(0,105,92,.35);}
+    .brand-icon{width:42px;height:42px;background:rgba(255,255,255,.18);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#fff;}
+    .pc-sidebar-brand{display:flex;align-items:center;gap:12px;padding:20px 24px;border-bottom:1px solid rgba(255,255,255,.12);}
+    .pc-sidebar-brand h6{color:#fff;font-weight:700;font-size:.95rem;margin:0;}
+    .pc-sidebar-brand small{color:rgba(255,255,255,.65);font-size:.72rem;}
+    .pc-nav{flex:1;overflow-y:auto;padding:16px 0;}
+    .pc-nav-label{color:rgba(255,255,255,.45);font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;padding:12px 24px 4px;margin-top:8px;}
+    .pc-nav-link{display:flex;align-items:center;gap:12px;padding:10px 24px;color:rgba(255,255,255,.75);text-decoration:none;font-size:.85rem;font-weight:500;transition:all .2s;}
+    .pc-nav-link i{font-size:1rem;width:20px;text-align:center;}
+    .pc-nav-link:hover{color:#fff;background:rgba(255,255,255,.1);}
+    .pc-nav-link.active{color:#fff;background:rgba(255,255,255,.18);border-left:3px solid #69f0ae;}
+    
+    .pc-topbar{position:fixed;top:0;left:var(--sidebar-width);right:0;height:var(--topbar-height);background:#fff;border-bottom:1px solid #E3EAF4;display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:1040;}
+    .pc-main{margin-left:var(--sidebar-width);padding-top:var(--topbar-height);min-height:100vh;}
+    .pc-content{padding:28px;}
+
+    .booking-card{background:#fff;border-radius:16px;box-shadow:0 2px 16px rgba(0,137,123,.08);border:1px solid #EEF2F7;overflow:hidden;}
+    .card-head{padding:20px 24px;border-bottom:1px solid #F5F7FA;display:flex;align-items:center;gap:12px;}
+    .head-icon{width:46px;height:46px;border-radius:12px;background:#E0F2F1;color:#00897B;display:flex;align-items:center;justify-content:center;font-size:1.3rem;}
+    .card-body{padding:24px;}
+    
+    .doc-tile{border:1.5px solid #E3EAF4;border-radius:12px;padding:16px;margin-bottom:12px;cursor:pointer;transition:all .2s;}
+    .doc-tile:hover{border-color:#00897B;background:#F0FDF4;transform:translateY(-1px);}
+    .doc-tile.selected{border-color:#00897B;background:#E6F4EA;}
+
+    .form-label{font-size:.82rem;font-weight:600;color:#37474F;margin-bottom:4px;}
+    .form-control,.form-select{border-radius:10px;border:1.5px solid #E3EAF4;font-size:.88rem;padding:10px 14px;transition:all .2s;}
+    .form-control:focus,.form-select:focus{border-color:#00897B;box-shadow:0 0 0 3px rgba(0,137,123,.1);}
+
+    .btn-book{background:linear-gradient(135deg,#00897B,#00695C);color:#fff;border:none;border-radius:11px;padding:12px 30px;font-size:.92rem;font-weight:700;}
+    .btn-book:hover{box-shadow:0 6px 20px rgba(0,137,123,.3);color:#fff;}
+
+    .sidebar-toggle{display:none;border:none;background:none;font-size:1.4rem;color:#00897B;margin-right:12px;cursor:pointer;}
+    @media(max-width:991px){.pc-sidebar{transform:translateX(-100%);}.pc-sidebar.show{transform:translateX(0);}.pc-main{margin-left:0;}.pc-topbar{left:0;}.sidebar-toggle{display:block;}}
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="pc-sidebar" id="pcSidebar">
+  <div class="pc-sidebar-brand">
+    <div class="brand-icon"><i class="bi bi-hospital-fill"></i></div>
+    <div><h6>PatientCare</h6><small>MRCMS · Patient</small></div>
+  </div>
+  <nav class="pc-nav">
+    <div class="pc-nav-label">Main</div>
+    <a href="{% url 'myapp:patient_portal' %}" class="pc-nav-link"><i class="bi bi-grid-1x2-fill"></i> My Dashboard</a>
+    <div class="pc-nav-label">Appointments</div>
+    <a href="{% url 'myapp:book_appointment' %}" class="pc-nav-link active"><i class="bi bi-calendar2-plus-fill"></i> Book Appointment</a>
+    <a href="{% url 'myapp:patient_appointments' %}" class="pc-nav-link"><i class="bi bi-calendar2-check-fill"></i> My Appointments</a>
+    <div class="pc-nav-label">Account</div>
+    <a href="{% url 'myapp:my_profile' %}" class="pc-nav-link"><i class="bi bi-person-fill"></i> My Profile</a>
+  </nav>
+  <div style="padding:16px 24px;border-top:1px solid rgba(255,255,255,.12);">
+    <a href="{% url 'myapp:logout' %}" class="pc-nav-link" style="padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.08);"><i class="bi bi-box-arrow-left"></i> Logout</a>
+  </div>
+</aside>
+
+<!-- TOPBAR -->
+<div class="pc-topbar">
+  <div class="d-flex align-items-center">
+    <button class="sidebar-toggle" onclick="document.getElementById('pcSidebar').classList.toggle('show')"><i class="bi bi-list"></i></button>
+    <div>
+      <h5 class="mb-0" style="color:#00897B;font-weight:700;"><i class="bi bi-calendar2-plus me-2"></i>Book Doctor Appointment</h5>
+      <small class="text-muted">Schedule a consultation with our verified doctors</small>
+    </div>
+  </div>
+  <a href="{% url 'myapp:patient_appointments' %}" class="btn btn-sm btn-outline-secondary" style="border-radius:8px;">
+    <i class="bi bi-clock-history me-1"></i> My Appointments
+  </a>
+</div>
+
+<!-- MAIN -->
+<div class="pc-main"><div class="pc-content">
+
+  {% if messages %}{% for msg in messages %}
+  <div class="alert alert-{{ msg.tags }} alert-dismissible fade show mb-3" role="alert" style="border-radius:12px;">
+    {{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>{% endfor %}{% endif %}
+
+  <div class="row g-4">
+    <!-- LEFT: Form -->
+    <div class="col-lg-7">
+      <div class="booking-card">
+        <div class="card-head">
+          <div class="head-icon"><i class="bi bi-calendar2-check-fill"></i></div>
+          <div>
+            <h5 class="mb-0 fw-bold">Appointment Request Form</h5>
+            <small class="text-muted">Choose your doctor, date, time slot, and reason</small>
+          </div>
+        </div>
+        <div class="card-body">
+          <form method="POST" novalidate id="bookingForm">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger" style="border-radius:10px;font-size:.85rem;">
+              {% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="mb-3">
+              <label class="form-label">{{ form.doctor.label }} <span class="text-danger">*</span></label>
+              {{ form.doctor }}
+              {% if form.doctor.errors %}<div class="text-danger small mt-1">{{ form.doctor.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <label class="form-label">{{ form.appointment_date.label }} <span class="text-danger">*</span></label>
+                {{ form.appointment_date }}
+                {% if form.appointment_date.errors %}<div class="text-danger small mt-1">{{ form.appointment_date.errors.0 }}</div>{% endif %}
+                <small class="text-muted" style="font-size:.74rem;">Select today or a future date</small>
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label">{{ form.appointment_time.label }} <span class="text-danger">*</span></label>
+                {{ form.appointment_time }}
+                {% if form.appointment_time.errors %}<div class="text-danger small mt-1">{{ form.appointment_time.errors.0 }}</div>{% endif %}
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label">{{ form.reason.label }}</label>
+              {{ form.reason }}
+              {% if form.reason.errors %}<div class="text-danger small mt-1">{{ form.reason.errors.0 }}</div>{% endif %}
+              <small class="text-muted" style="font-size:.74rem;">Briefly describe your symptoms or reason for visit</small>
+            </div>
+
+            <div class="d-flex gap-3">
+              <button type="submit" class="btn-book" id="submitBtn">
+                <i class="bi bi-calendar-check me-1"></i> Confirm Booking Request
+              </button>
+              <a href="{% url 'myapp:patient_portal' %}" class="btn btn-outline-secondary px-4 py-2" style="border-radius:11px;">
+                Cancel
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Available Doctors Directory -->
+    <div class="col-lg-5">
+      <div class="booking-card">
+        <div class="card-head">
+          <div class="head-icon" style="background:#E3F2FD;color:#1565C0;"><i class="bi bi-person-badge-fill"></i></div>
+          <div>
+            <h6 class="mb-0 fw-bold">Available Consulting Doctors</h6>
+            <small class="text-muted">Click to select a doctor</small>
+          </div>
+        </div>
+        <div class="card-body">
+          {% if available_doctors %}
+            {% for doc in available_doctors %}
+            <div class="doc-tile" onclick="selectDoctor('{{ doc.pk }}')">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <h6 class="mb-1 fw-bold text-dark">Dr. {{ doc.full_name }}</h6>
+                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ doc.specialization }}</span>
+                  <div class="small text-muted mt-1">{{ doc.qualification }} &nbsp;•&nbsp; {{ doc.experience_years }} yrs exp</div>
+                </div>
+                {% if doc.consultation_fee %}
+                <span class="badge bg-success-subtle text-success fw-bold">₹{{ doc.consultation_fee }}</span>
+                {% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-muted small mb-0">No active doctors available currently.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function selectDoctor(docId) {
+  const sel = document.getElementById('doctorSelect');
+  if (sel) {
+    sel.value = docId;
+    sel.focus();
+  }
+}
+document.getElementById('bookingForm').addEventListener('submit', function() {
+  const btn = document.getElementById('submitBtn');
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Submitting...';
+  btn.disabled = true;
+});
+</script>
+</body>
+</html>

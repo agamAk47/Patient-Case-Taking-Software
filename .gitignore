@@ -1,0 +1,44 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.env
+.venv/
+env.bak/
+venv.bak/
+
+# Django local database & logs
+*.log
+local_settings.py
+db.sqlite3-journal
+*.sqlite3
+*.sqlite3-journal
+*.db
+db.sqlite3
+myproject/db.sqlite3
+
+# Static collected files (generated on deploy by collectstatic)
+staticfiles/
+myproject/staticfiles/
+
+# IDE & OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Agent & scratch files
+.agent/
+scratch/
+datadump.json
+*.json.bak

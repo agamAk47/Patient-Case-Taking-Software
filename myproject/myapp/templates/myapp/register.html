@@ -1,0 +1,332 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="{{ request.COOKIES.user_theme|default:'light' }}">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Account Registration | PatientCare</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}"/>
+  <style>
+    body { font-family:'Poppins',sans-serif; background:#F0F4F8; }
+    .reg-wrapper { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:40px 16px; }
+    .reg-card {
+      background:#fff; border-radius:20px; padding:40px 48px;
+      box-shadow:0 8px 40px rgba(21,101,192,.14);
+      width:100%; max-width:820px;
+    }
+    .reg-header { text-align:center; margin-bottom:28px; }
+    .reg-header .reg-logo {
+      width:60px;height:60px; background:linear-gradient(135deg,#1565C0,#1976D2);
+      border-radius:16px; display:flex; align-items:center; justify-content:center;
+      font-size:1.8rem; color:#fff; margin:0 auto 16px;
+    }
+    .reg-header h4 { font-weight:800; color:#0D1B2A; margin:0; }
+    .reg-header p { color:#78909C; font-size:.88rem; margin:4px 0 0; }
+
+    /* Role Toggle Selector */
+    .role-toggle-group {
+      display: flex; gap: 12px; margin-bottom: 28px;
+      background: #F0F4F8; padding: 6px; border-radius: 14px;
+    }
+    .role-toggle-btn {
+      flex: 1; border: none; padding: 12px 18px; border-radius: 10px;
+      font-weight: 700; font-size: 0.92rem; color: #546E7A;
+      background: transparent; display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: all 0.25s ease;
+    }
+    .role-toggle-btn.active {
+      background: #fff; color: #1565C0;
+      box-shadow: 0 4px 14px rgba(21, 101, 192, 0.15);
+    }
+    .role-toggle-btn.doctor.active {
+      color: #0D47A1;
+    }
+
+    .section-title {
+      font-size:.72rem; font-weight:700; color:#1565C0; text-transform:uppercase;
+      letter-spacing:1px; margin:24px 0 14px; display:flex; align-items:center; gap:8px;
+    }
+    .section-title::after { content:''; flex:1; height:1px; background:#E3EAF4; }
+
+    .form-label { font-size:.82rem; font-weight:600; color:#37474F; margin-bottom:5px; }
+    .form-control, .form-select {
+      border-radius:10px; border:1.5px solid #E3EAF4; font-size:.88rem;
+      padding:10px 14px; transition:all .2s;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color:#1565C0; box-shadow:0 0 0 3px rgba(21,101,192,.12);
+    }
+    .invalid-feedback { font-size:.78rem; color:#ef5350; }
+
+    .btn-register {
+      background:linear-gradient(135deg,#1565C0,#1976D2);
+      color:#fff; border:none; border-radius:12px;
+      padding:14px 32px; font-size:.95rem; font-weight:700;
+      width:100%; letter-spacing:.3px; transition:all .25s;
+    }
+    .btn-register:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(21,101,192,.35); color:#fff; }
+
+    .btn-doctor-reg {
+      background:linear-gradient(135deg,#0D47A1,#1565C0);
+    }
+
+    .approval-note {
+      background: #FFF8E1; border-left: 4px solid #FFA000;
+      padding: 12px 16px; border-radius: 8px; font-size: 0.85rem; color: #795548;
+      margin-bottom: 20px;
+    }
+
+    @media(max-width:576px){ .reg-card { padding:28px 20px; } }
+  </style>
+</head>
+<body>
+<div class="reg-wrapper">
+  <div class="reg-card">
+    <!-- Header -->
+    <div class="reg-header">
+      <div class="reg-logo"><i class="bi bi-hospital-fill"></i></div>
+      <h4>PatientCare Portal Registration</h4>
+      <p>Select your account type below to get started</p>
+    </div>
+
+    <!-- Role Toggle Pills -->
+    <div class="role-toggle-group">
+      <button type="button" class="role-toggle-btn {% if selected_role != 'doctor' %}active{% endif %}" onclick="switchRole('patient')">
+        <i class="bi bi-person-fill fs-5"></i> Register as Patient
+      </button>
+      <button type="button" class="role-toggle-btn doctor {% if selected_role == 'doctor' %}active{% endif %}" onclick="switchRole('doctor')">
+        <i class="bi bi-person-badge-fill fs-5 text-primary"></i> Register as Doctor
+      </button>
+    </div>
+
+    <!-- Alerts -->
+    {% if messages %}
+    {% for msg in messages %}
+    <div class="alert alert-{{ msg.tags }} alert-dismissible fade show" role="alert" style="border-radius:12px; font-size:.85rem;">
+      {{ msg }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <!-- ═════════════════════════════════════════════
+         PATIENT REGISTRATION FORM
+         ═════════════════════════════════════════════ -->
+    <div id="patientFormWrapper" {% if selected_role == 'doctor' %}style="display:none;"{% endif %}>
+      <form method="POST" action="{% url 'myapp:register' %}" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="role" value="patient"/>
+
+        {% if form.non_field_errors and selected_role != 'doctor' %}
+        <div class="alert alert-danger" style="border-radius:10px; font-size:.85rem;">
+          {% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="section-title"><i class="bi bi-person-badge-fill"></i> Account Credentials</div>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label">First Name <span class="text-danger">*</span></label>
+            {{ patient_form.first_name }}
+            {% if patient_form.first_name.errors %}<div class="invalid-feedback d-block">{{ patient_form.first_name.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Last Name <span class="text-danger">*</span></label>
+            {{ patient_form.last_name }}
+            {% if patient_form.last_name.errors %}<div class="invalid-feedback d-block">{{ patient_form.last_name.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Username <span class="text-danger">*</span></label>
+            {{ patient_form.username }}
+            {% if patient_form.username.errors %}<div class="invalid-feedback d-block">{{ patient_form.username.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Email Address</label>
+            {{ patient_form.email }}
+            {% if patient_form.email.errors %}<div class="invalid-feedback d-block">{{ patient_form.email.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Password <span class="text-danger">*</span></label>
+            {{ patient_form.password1 }}
+            {% if patient_form.password1.errors %}<div class="invalid-feedback d-block">{{ patient_form.password1.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Confirm Password <span class="text-danger">*</span></label>
+            {{ patient_form.password2 }}
+            {% if patient_form.password2.errors %}<div class="invalid-feedback d-block">{{ patient_form.password2.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="section-title"><i class="bi bi-clipboard2-heart-fill"></i> Personal Demographics</div>
+        <div class="row g-3">
+          <div class="col-sm-4">
+            <label class="form-label">Date of Birth <span class="text-danger">*</span></label>
+            {{ patient_form.date_of_birth }}
+            {% if patient_form.date_of_birth.errors %}<div class="invalid-feedback d-block">{{ patient_form.date_of_birth.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label">Gender <span class="text-danger">*</span></label>
+            {{ patient_form.gender }}
+            {% if patient_form.gender.errors %}<div class="invalid-feedback d-block">{{ patient_form.gender.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label">Blood Group <span class="text-danger">*</span></label>
+            {{ patient_form.blood_group }}
+            {% if patient_form.blood_group.errors %}<div class="invalid-feedback d-block">{{ patient_form.blood_group.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Phone Number <span class="text-danger">*</span></label>
+            {{ patient_form.phone }}
+            {% if patient_form.phone.errors %}<div class="invalid-feedback d-block">{{ patient_form.phone.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">City</label>
+            {{ patient_form.city }}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">State</label>
+            {{ patient_form.state }}
+          </div>
+          <div class="col-12">
+            <label class="form-label">Address</label>
+            {{ patient_form.address }}
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <button type="submit" class="btn-register">
+            <i class="bi bi-person-check-fill me-2"></i>Create Patient Account
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ═════════════════════════════════════════════
+         DOCTOR REGISTRATION FORM
+         ═════════════════════════════════════════════ -->
+    <div id="doctorFormWrapper" {% if selected_role != 'doctor' %}style="display:none;"{% endif %}>
+      <div class="approval-note">
+        <i class="bi bi-info-circle-fill me-1 text-warning"></i>
+        <strong>Admin Approval Notice:</strong> Doctor registrations require verification. Once submitted, your registration request will be forwarded to the clinic administrator. Your account will show <strong>Pending Approval</strong> until approved.
+      </div>
+
+      <form method="POST" action="{% url 'myapp:register' %}" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="role" value="doctor"/>
+
+        {% if doc_form.non_field_errors and selected_role == 'doctor' %}
+        <div class="alert alert-danger" style="border-radius:10px; font-size:.85rem;">
+          {% for e in doc_form.non_field_errors %}{{ e }}<br>{% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="section-title"><i class="bi bi-person-badge-fill"></i> Account Credentials</div>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label">First Name <span class="text-danger">*</span></label>
+            {{ doc_form.first_name }}
+            {% if doc_form.first_name.errors %}<div class="invalid-feedback d-block">{{ doc_form.first_name.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Last Name <span class="text-danger">*</span></label>
+            {{ doc_form.last_name }}
+            {% if doc_form.last_name.errors %}<div class="invalid-feedback d-block">{{ doc_form.last_name.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Username <span class="text-danger">*</span></label>
+            {{ doc_form.username }}
+            {% if doc_form.username.errors %}<div class="invalid-feedback d-block">{{ doc_form.username.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Official Email <span class="text-danger">*</span></label>
+            {{ doc_form.email }}
+            {% if doc_form.email.errors %}<div class="invalid-feedback d-block">{{ doc_form.email.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Password <span class="text-danger">*</span></label>
+            {{ doc_form.password1 }}
+            {% if doc_form.password1.errors %}<div class="invalid-feedback d-block">{{ doc_form.password1.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Confirm Password <span class="text-danger">*</span></label>
+            {{ doc_form.password2 }}
+            {% if doc_form.password2.errors %}<div class="invalid-feedback d-block">{{ doc_form.password2.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="section-title"><i class="bi bi-hospital-fill"></i> Medical Credentials &amp; Practice</div>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label">Medical Specialization <span class="text-danger">*</span></label>
+            {{ doc_form.specialization }}
+            {% if doc_form.specialization.errors %}<div class="invalid-feedback d-block">{{ doc_form.specialization.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Qualifications (e.g. MBBS, MD) <span class="text-danger">*</span></label>
+            {{ doc_form.qualification }}
+            {% if doc_form.qualification.errors %}<div class="invalid-feedback d-block">{{ doc_form.qualification.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Medical Registration / License No. <span class="text-danger">*</span></label>
+            {{ doc_form.license_number }}
+            {% if doc_form.license_number.errors %}<div class="invalid-feedback d-block">{{ doc_form.license_number.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Phone Number <span class="text-danger">*</span></label>
+            {{ doc_form.phone }}
+            {% if doc_form.phone.errors %}<div class="invalid-feedback d-block">{{ doc_form.phone.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Years of Experience</label>
+            {{ doc_form.experience_years }}
+            {% if doc_form.experience_years.errors %}<div class="invalid-feedback d-block">{{ doc_form.experience_years.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Consultation Fee (₹)</label>
+            {{ doc_form.consultation_fee }}
+            {% if doc_form.consultation_fee.errors %}<div class="invalid-feedback d-block">{{ doc_form.consultation_fee.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-12">
+            <label class="form-label">Professional Summary</label>
+            {{ doc_form.bio }}
+            {% if doc_form.bio.errors %}<div class="invalid-feedback d-block">{{ doc_form.bio.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <button type="submit" class="btn-register btn-doctor-reg">
+            <i class="bi bi-send-check-fill me-2"></i>Submit Doctor Registration Request
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <p class="text-center text-muted small mt-4 mb-0">
+      Already registered? <a href="{% url 'myapp:login' %}" class="text-primary fw-600">Sign in here</a>
+    </p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function switchRole(role) {
+  const pGroup = document.getElementById('patientFormWrapper');
+  const dGroup = document.getElementById('doctorFormWrapper');
+  const btns = document.querySelectorAll('.role-toggle-btn');
+  if (role === 'doctor') {
+    pGroup.style.display = 'none';
+    dGroup.style.display = 'block';
+    btns[0].classList.remove('active');
+    btns[1].classList.add('active');
+  } else {
+    pGroup.style.display = 'block';
+    dGroup.style.display = 'none';
+    btns[1].classList.remove('active');
+    btns[0].classList.add('active');
+  }
+}
+</script>
+</body>
+</html>

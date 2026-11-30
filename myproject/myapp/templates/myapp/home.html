@@ -1,0 +1,254 @@
+{% extends 'myapp/base.html' %}
+{% load static %}
+
+{% block title %}Home | PatientCare MRCMS{% endblock %}
+{% block nav_home %}active{% endblock %}
+
+{% block content %}
+
+<!-- ══════════ HERO ══════════ -->
+<section class="hero-section">
+  <div class="container position-relative" style="z-index:2;">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <div class="hero-badge">
+          <i class="bi bi-capsule-pill"></i> Patient Case Taking &amp; Medical Record Management
+        </div>
+        <h1 class="hero-title">
+          Smarter Healthcare<br/>
+          <span class="accent">Starts Here</span>
+        </h1>
+        <p class="hero-subtitle">
+          <strong>PatientCare MRCMS</strong> streamlines patient registration, clinical case
+          taking, medical records, appointments, and prescriptions — all in one secure,
+          modern platform built for healthcare professionals.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{% url 'myapp:register' %}" class="btn btn-pc btn-pc-success px-4">
+            <i class="bi bi-person-plus me-2"></i>Register Patient
+          </a>
+          <a href="{% url 'myapp:login' %}" class="btn btn-outline-light btn-pc px-4">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Login to Dashboard
+          </a>
+        </div>
+        <div class="mt-4 d-flex gap-4 flex-wrap">
+          <div class="d-flex align-items-center gap-2 text-white-50" style="font-size:.85rem;">
+            <i class="bi bi-shield-check text-success fs-5"></i> HIPAA-ready security
+          </div>
+          <div class="d-flex align-items-center gap-2 text-white-50" style="font-size:.85rem;">
+            <i class="bi bi-phone text-success fs-5"></i> Fully responsive
+          </div>
+          <div class="d-flex align-items-center gap-2 text-white-50" style="font-size:.85rem;">
+            <i class="bi bi-lightning-charge text-success fs-5"></i> Fast &amp; intuitive
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-block">
+        <div class="hero-visual">
+          <i class="bi bi-hospital-fill"></i>
+          <p class="text-white-50 mt-3 mb-0" style="font-size:.85rem;">PatientCare Dashboard</p>
+          <small class="text-white-25" style="font-size:.75rem; color:rgba(255,255,255,.35);">Secure · Fast · Reliable</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ STATS BAR ══════════ -->
+<section class="stats-bar">
+  <div class="container">
+    <div class="row g-0">
+      <div class="col-6 col-md-3 stat-item">
+        <span class="stat-icon text-primary"><i class="bi bi-people-fill"></i></span>
+        <div class="stat-number counter" data-target="{{ total_patients }}">{{ total_patients }}</div>
+        <div class="stat-label">Patients Registered</div>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <span class="stat-icon text-success"><i class="bi bi-clipboard2-pulse-fill"></i></span>
+        <div class="stat-number counter" data-target="{{ total_cases }}">{{ total_cases }}</div>
+        <div class="stat-label">Case Records</div>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <span class="stat-icon text-warning"><i class="bi bi-calendar2-week-fill"></i></span>
+        <div class="stat-number counter" data-target="{{ total_appointments }}">{{ total_appointments }}</div>
+        <div class="stat-label">Appointments</div>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <span class="stat-icon text-danger"><i class="bi bi-file-earmark-medical-fill"></i></span>
+        <div class="stat-number counter" data-target="{{ total_prescriptions }}">{{ total_prescriptions }}</div>
+        <div class="stat-label">Prescriptions Issued</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FEATURES ══════════ -->
+<section class="py-5 mt-2">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-tag">What We Offer</span>
+      <h2 class="section-title">Complete Healthcare Management</h2>
+      <div class="section-divider"></div>
+      <p class="text-muted mt-3" style="max-width:580px; margin:auto;">
+        Every tool a healthcare provider needs — from first registration to detailed
+        prescription history — all under one roof.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      {% for feature in features %}
+      <div class="col-sm-6 col-lg-4">
+        <div class="card feature-card">
+          <div class="card-top bg-gradient-{{ feature.color }}"></div>
+          <div class="card-body">
+            <div class="f-icon f-{{ feature.color }}">
+              <i class="bi {{ feature.icon }}"></i>
+            </div>
+            <h5>{{ feature.title }}</h5>
+            <p>{{ feature.description }}</p>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ HOW IT WORKS ══════════ -->
+<section class="py-5 section-bg">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-tag">Workflow</span>
+      <h2 class="section-title">How PatientCare Works</h2>
+      <div class="section-divider"></div>
+    </div>
+    <div class="row g-4 text-center">
+      <div class="col-md-3">
+        <div class="p-4">
+          <div class="f-icon f-blue mx-auto mb-3" style="width:72px;height:72px;font-size:1.8rem;">
+            <i class="bi bi-person-plus"></i>
+          </div>
+          <div class="text-primary fw-700 mb-1" style="font-size:.8rem;letter-spacing:1px;text-transform:uppercase;">Step 01</div>
+          <h6 class="fw-700">Register Patient</h6>
+          <p class="text-muted small">Create a complete patient profile with demographics and medical history.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="p-4">
+          <div class="f-icon f-green mx-auto mb-3" style="width:72px;height:72px;font-size:1.8rem;">
+            <i class="bi bi-clipboard2-pulse"></i>
+          </div>
+          <div class="text-success fw-700 mb-1" style="font-size:.8rem;letter-spacing:1px;text-transform:uppercase;">Step 02</div>
+          <h6 class="fw-700">Record Case</h6>
+          <p class="text-muted small">Document chief complaints, vitals, examination findings, and diagnosis.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="p-4">
+          <div class="f-icon f-orange mx-auto mb-3" style="width:72px;height:72px;font-size:1.8rem;">
+            <i class="bi bi-calendar2-check"></i>
+          </div>
+          <div class="text-warning fw-700 mb-1" style="font-size:.8rem;letter-spacing:1px;text-transform:uppercase;">Step 03</div>
+          <h6 class="fw-700">Schedule Follow-up</h6>
+          <p class="text-muted small">Manage and track future appointments with automated reminders.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="p-4">
+          <div class="f-icon f-purple mx-auto mb-3" style="width:72px;height:72px;font-size:1.8rem;">
+            <i class="bi bi-prescription2"></i>
+          </div>
+          <div class="text-purple fw-700 mb-1" style="font-size:.8rem;letter-spacing:1px;text-transform:uppercase;">Step 04</div>
+          <h6 class="fw-700">Issue Prescription</h6>
+          <p class="text-muted small">Generate digital prescriptions tied to the patient's complete record.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ TECH STACK ══════════ -->
+<section class="py-5">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="section-tag">Tech Stack</span>
+        <h2 class="section-title text-start mt-2">Built With Modern Technologies</h2>
+        <div class="section-divider" style="margin:12px 0 24px;"></div>
+        <p class="text-muted mb-4">
+          PatientCare MRCMS is developed using industry-standard, battle-tested technologies
+          to ensure reliability, scalability, and ease of maintenance.
+        </p>
+        <div class="row g-3">
+          <div class="col-6">
+            <div class="d-flex align-items-center gap-3 p-3 bg-white rounded-3 shadow-sm">
+              <i class="bi bi-filetype-py text-primary fs-3"></i>
+              <div><div class="fw-600 small">Python 3.12</div><div class="text-muted" style="font-size:.75rem;">Language</div></div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="d-flex align-items-center gap-3 p-3 bg-white rounded-3 shadow-sm">
+              <i class="bi bi-layers text-success fs-3"></i>
+              <div><div class="fw-600 small">Django 6.1</div><div class="text-muted" style="font-size:.75rem;">Framework</div></div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="d-flex align-items-center gap-3 p-3 bg-white rounded-3 shadow-sm">
+              <i class="bi bi-bootstrap text-info fs-3"></i>
+              <div><div class="fw-600 small">Bootstrap 5.3</div><div class="text-muted" style="font-size:.75rem;">Frontend</div></div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="d-flex align-items-center gap-3 p-3 bg-white rounded-3 shadow-sm">
+              <i class="bi bi-database text-warning fs-3"></i>
+              <div><div class="fw-600 small">SQLite</div><div class="text-muted" style="font-size:.75rem;">Database</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+          <div class="card-header py-3 px-4" style="background:var(--pc-primary);">
+            <div class="d-flex align-items-center gap-2">
+              <div style="width:12px;height:12px;background:#ff5f57;border-radius:50%;"></div>
+              <div style="width:12px;height:12px;background:#febc2e;border-radius:50%;"></div>
+              <div style="width:12px;height:12px;background:#28c840;border-radius:50%;"></div>
+              <span class="text-white ms-2" style="font-size:.8rem;opacity:.7;">PatientCare MRCMS</span>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div class="p-4" style="background:#1e1e1e; font-family:'Courier New', monospace; font-size:.82rem; color:#d4d4d4;">
+              <div class="mb-1"><span style="color:#569cd6;"># PatientCare Phase Roadmap</span></div>
+              <div class="mb-1"><span style="color:#4ec9b0;">phases</span> = {</div>
+              <div class="mb-1 ps-3"><span style="color:#9cdcfe;">'Phase 1'</span>: <span style="color:#ce9178;">'Project Setup ✅'</span>,</div>
+              <div class="mb-1 ps-3"><span style="color:#9cdcfe;">'Phase 2'</span>: <span style="color:#ce9178;">'Frontend Design ✅'</span>,</div>
+              <div class="mb-1 ps-3"><span style="color:#9cdcfe;">'Phase 3'</span>: <span style="color:#ce9178;">'Patient Models 🔄'</span>,</div>
+              <div class="mb-1 ps-3"><span style="color:#9cdcfe;">'Phase 4'</span>: <span style="color:#ce9178;">'Auth &amp; Roles ⏳'</span>,</div>
+              <div class="mb-1">}</div>
+              <div class="mt-2"><span style="color:#6a9955;"># Running on: http://127.0.0.1:8000/</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CTA ══════════ -->
+<section class="cta-section">
+  <div class="container position-relative" style="z-index:1;">
+    <i class="bi bi-hospital-fill" style="font-size:5rem;color:rgba(255,255,255,.08);position:absolute;right:0;top:50%;transform:translateY(-50%);"></i>
+    <h2 class="mb-3"><i class="bi bi-rocket-takeoff me-2 text-warning"></i>Ready to Get Started?</h2>
+    <p class="mb-4">Login to the admin portal or register a new patient to begin.</p>
+    <div class="d-flex flex-wrap gap-3 justify-content-center">
+      <a href="{% url 'myapp:login' %}" class="btn btn-warning btn-pc btn-lg fw-600 shadow px-5">
+        <i class="bi bi-box-arrow-in-right me-2"></i>Login Now
+      </a>
+      <a href="{% url 'myapp:about' %}" class="btn btn-outline-light btn-pc btn-lg px-5">
+        <i class="bi bi-info-circle me-2"></i>Learn More
+      </a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
